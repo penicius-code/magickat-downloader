@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Docs/screenshot.png" width="520" alt="The Magickat Downloader window on a Mac: one song is done and a video is downloading">
+</p>
+
 # Magickat Downloader for Mac
 
 A small Mac app that saves videos as MP4 or MP3. Paste a link, press Enter, done. It has a download queue, playlists, album covers and a pile of early-2000s themes.
