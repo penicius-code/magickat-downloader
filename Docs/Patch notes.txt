@@ -1,5 +1,18 @@
 MAGICKAT DOWNLOADER - PATCH NOTES
-Newest first.
+Newest first. This is the Mac version. Up to 2.11 the notes are those of the
+original for Windows, so some of it doesn't apply here.
+
+2.11.1 - 26 December 2026
+The first version for Mac only.
+Added
+- Installs into Applications with setup.command.
+- The red, yellow and green buttons of macOS, in every theme.
+Changed
+- The version number opens the page of the Mac version.
+Removed
+- The Update button. Running setup.command from a new download updates the app
+  and yt-dlp.
+- Everything for Windows.
 
 2.11 - 25 December 2026
 Added

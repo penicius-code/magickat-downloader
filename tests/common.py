@@ -11,7 +11,6 @@ SHOTS = TMP / 'pictures'
 PAGE = (APP / 'ui.html').as_uri()
 sys.path[:0] = [str(HERE), str(APP)]
 SHOTS.mkdir(parents=True, exist_ok=True)
-if os.name != 'nt': os.environ['LOCALAPPDATA'] = str(TMP / 'private')  # so that no test ever sees the folder of an installed app
 
 def folder(name):
     """A new, empty folder."""
@@ -26,9 +25,8 @@ def browser(p):
     return p.chromium.launch()
 
 def press(page, button):
-    """Clicks one of the page's own window buttons. A Mac shows its own instead, and there window.py clicks #close like this."""
-    if sys.platform == 'darwin': page.evaluate("button => document.querySelector(button).click()", button)
-    else: page.click(button)
+    """Clicks one of the page's own window buttons. They are hidden, but window.py clicks #close like this and the top bar uses #full."""
+    page.evaluate("button => document.querySelector(button).click()", button)
 
 def make_site():
     """The made-up website: test patterns and beeps, made here so that no videos sit in the repository."""

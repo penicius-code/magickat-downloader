@@ -1,10 +1,9 @@
-"""Mac only: opens the real window for a few seconds and works it with made-up mouse and key events.
+"""Opens the real window for a few seconds and works it with made-up mouse and key events.
 
 Nothing is downloaded or opened. Leave the mouse alone while it runs.
 """
 from common import *
-import subprocess, sys, threading, time, traceback
-if sys.platform != 'darwin': print('PASS only for a Mac\n1 of 1 passed'); sys.exit()
+import subprocess, threading, time, traceback
 import AppKit as A
 import webview, mac, window as app
 from PyObjCTools import AppHelper
@@ -25,9 +24,9 @@ check('never smaller than allowed, and it does not walk away', mac.resized(F, 'n
 calls, real = [], subprocess.run
 class Fine: returncode, stderr = 0, ''
 subprocess.run = lambda command, **k: (calls.append(command), Fine)[1]
-app.show_in_folder('/x/a b.mp4'); app.open_file('/x/-a.mp3'); subprocess.run = real
+mac.show_in_folder('/x/a b.mp4'); mac.open_file('/x/-a.mp3'); subprocess.run = real
 check('files and folders go to the open command', calls == [['open', '-R', '/x/a b.mp4'], ['open', '/x/-a.mp3']], calls)
-try: app.open_file(str(TMP / 'nothing-here.mp4')); check('a missing file is an OSError', False)
+try: mac.open_file(str(TMP / 'nothing-here.mp4')); check('a missing file is an OSError', False)
 except OSError: check('a missing file is an OSError', True)
 
 def drive():
@@ -96,8 +95,6 @@ def drive():
         A.NSApp.performSelectorOnMainThread_withObject_waitUntilDone_modes_('abortModal', None, False, [A.NSModalPanelRunLoopMode]); time.sleep(1)
         check('cancelling keeps the folder', js('folder.value') == api.get_folder() == str(Path.home() / 'Downloads'), js('folder.value'))
 
-        api._updating = True; js('document.getElementById("browse").click()'); time.sleep(1); check('no folder picker during an update, or the app could not reopen', A.NSApp.modalWindow() is None and not api._picking); api._updating = False
-
         # the full screen of macOS itself
         look = '[document.body.classList.contains("full"),topbar.classList.contains("pywebview-drag-region")]'
         kept, was = api._size(), frame(); ask(lambda: GREEN.performClick_(None)); time.sleep(2); inside = frame(); full = api.switch_full(); during = mac._own_space(native), js(look); ask(lambda: GREEN.performClick_(None)); time.sleep(2)
@@ -119,5 +116,5 @@ def drive():
         traceback.print_exc(); ok.append(False)
         if webview.windows: AppHelper.callAfter(webview.windows[0].native.close)
 threading.Thread(target=drive, daemon=True).start()
-closed = app.main(); time.sleep(1.5); check('nothing asks to open the app again', closed is False)
+app.main(); time.sleep(1.5); check('closing the window ends the app', not webview.windows)
 print(sum(ok), 'of', len(ok), 'passed', flush=True); os._exit(not all(ok))

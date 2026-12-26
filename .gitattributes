@@ -1,4 +1,4 @@
-# The updater compares every byte, so Git must never change line endings.
+# setup.command and release.py compare every byte, so Git must never change line endings.
 * -text
 
 # Not part of the app: left out of "Download ZIP".

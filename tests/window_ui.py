@@ -14,7 +14,7 @@ with sync_playwright() as p:
     br = browser(p); pg = br.new_page(viewport={'width':520,'height':570}); errs=[]
     pg.on('pageerror', lambda e: errs.append(str(e)))
     for n in names: pg.expose_function('py_'+n, getattr(api,n))
-    pg.add_init_script("window.pywebview={api:{"+",".join(f"{n}:(...a)=>window.py_{n}(...a)" for n in names)+",update:async()=>{},close:async()=>{window.closed_=true},minimize:async()=>{},open_folder:async()=>{},choose_folder:async()=>'x'}};addEventListener('DOMContentLoaded',()=>setTimeout(()=>dispatchEvent(new Event('pywebviewready')),50));")
+    pg.add_init_script("window.pywebview={api:{"+",".join(f"{n}:(...a)=>window.py_{n}(...a)" for n in names)+",close:async()=>{window.closed_=true},minimize:async()=>{},open_folder:async()=>{},choose_folder:async()=>'x'}};addEventListener('DOMContentLoaded',()=>setTimeout(()=>dispatchEvent(new Event('pywebviewready')),50));")
     pg.goto(PAGE); pg.wait_for_timeout(700)
     def states(): return [(i['name'], i['state']) for i in api._queue.snapshot()['items']]
     def idle(t=90):
@@ -32,41 +32,40 @@ with sync_playwright() as p:
     check('files saved, mp3 converted', os.path.exists(f'{OUT}/clip.mp4') and len(glob.glob(f'{OUT}/*.mp3'))==2, os.listdir(OUT))
     check('status says all done', status().startswith('All done: 3'), status())
     # finished rows open their folder
-    shown=[]; app.show_in_folder=shown.append
+    shown=[]; app.mac.show_in_folder=shown.append
     row=pg.locator('#list li').nth(1); check('finished rows have the folder button, not "try again"', pg.locator('#list .show:visible').count()==3 and pg.locator('#list .retry:visible').count()==0)
     row.locator('.show').click(); pg.wait_for_timeout(200); check('folder button points at that very file', [os.path.basename(x) for x in shown]==['one.mp3'] and os.path.exists(shown[0]), shown)
-    played=[]; app.open_file=played.append; pg.locator('#list li').nth(0).dblclick(); pg.wait_for_timeout(200)
+    played=[]; app.mac.open_file=played.append; pg.locator('#list li').nth(0).dblclick(); pg.wait_for_timeout(200)
     check('double-click opens the video itself, not the folder', [os.path.basename(x) for x in played]==['clip.mp4'] and len(shown)==1, (played,shown))
     row.locator('.show').dblclick(); pg.wait_for_timeout(300); check('two quick clicks on the folder button play nothing', len(played)==1, played); del shown[1:]
     def broken(path): raise OSError('no player')
-    app.open_file=broken; row.dblclick(); pg.wait_for_timeout(300); check('no player: says so', "couldn't open that file" in status(), status()); app.open_file=played.append
+    app.mac.open_file=broken; row.dblclick(); pg.wait_for_timeout(300); check('no player: says so', "couldn't open that file" in status(), status()); app.mac.open_file=played.append
     os.rename(shown[0], shown[0]+'x'); row.locator('.show').click(); pg.wait_for_timeout(300); check('moved file: says so, opens nothing', len(shown)==1 and "isn't there anymore" in status(), status()); row.dblclick(); pg.wait_for_timeout(200); check('nor plays it', len(played)==1, played); os.rename(shown[0]+'x', shown[0])
     check('unknown row is harmless', api.show_file(12345) is None and api.play_file(12345) is None and len(shown)==1 and len(played)==1)
     pages=[]; app.webbrowser.open=pages.append; pg.hover('#ver'); under=pg.evaluate("getComputedStyle(document.getElementById('ver')).textDecorationLine"); pg.click('#ver'); pg.wait_for_timeout(200)
-    check('version number opens the GitHub page, underlined under the mouse', pages==['https://github.com/FiZi117/magickat-downloader'] and under=='underline', (pages,under))
+    check('version number opens the GitHub page, underlined under the mouse', pages==['https://github.com/penicius-code/magickat-downloader'] and under=='underline', (pages,under))
     line=lambda: pg.inner_text('#bar'); check('progress line is full when all is done', '100%' in line() and '\u2591' not in line() and '\u2588'*20 in line(), line())
     pg.wait_for_timeout(5200)
 
     # window size
     grabs=[]
-    app.drag_edge=lambda w,edge: grabs.append(edge); real=app.os.name; app.os.name='nt'
+    app.mac.drag_edge=lambda w,edge: grabs.append(edge)
     for x,y in ((518,300),(2,300),(260,568),(260,1),(518,568),(1,1),(518,1),(2,568)):
         pg.mouse.move(x,y); pg.mouse.down(); pg.wait_for_timeout(40); pg.mouse.up()
-    app.os.name=real; check('all eight edges and corners can be grabbed', grabs==[11,10,15,12,17,13,14,16], grabs)
+    check('all eight edges and corners can be grabbed', grabs==['e','w','s','n','se','nw','ne','sw'], grabs)
     before_=len(line()); pg.set_viewport_size({'width':900,'height':700}); pg.wait_for_timeout(900)
     check('progress line grows with the window', len(line())>before_+40 and pg.evaluate("(()=>{const b=document.getElementById('bar');return b.scrollWidth<=b.clientWidth})()"), line())
     check('size is remembered', app.json.loads(app.SETTINGS.read_text()).get('size')==[900,700] and api._size()==(900,700), app.SETTINGS.read_text())
     pg.set_viewport_size({'width':520,'height':570}); pg.wait_for_timeout(700)
-    app.os.name='nt'; app.fill_screen=lambda w,before: None if before else 'old place'
+    app.mac.fill_screen=lambda w,before: None if before else 'old place'
     kept=api._settings().get('size'); look=lambda: pg.evaluate("[document.body.classList.contains('full'),document.getElementById('topbar').classList.contains('pywebview-drag-region'),getComputedStyle(document.querySelector('.edge')).display]")
     press(pg,'#full'); pg.wait_for_timeout(200); pg.set_viewport_size({'width':1600,'height':900}); pg.wait_for_timeout(700)
     check('full size: no dragging, no edges, size not remembered', look()==[True,False,'none'] and api._settings().get('size')==kept, (look(), api._settings()))
     pg.dblclick('#topbar'); pg.wait_for_timeout(200); pg.set_viewport_size({'width':520,'height':570}); pg.wait_for_timeout(700); check('double-click on the top bar goes back', look()==[False,True,'block'], look())
     pg.dblclick('#topbar'); pg.wait_for_timeout(200); a=look()[0]; press(pg,'#full'); pg.wait_for_timeout(200); check('and works the other way round', a and not look()[0], look())
-    app.os.name=real
-    was=app.screen_size; app.screen_size=lambda:(1366,728); sizes=[]
+    was=app.mac.screen_size; app.mac.screen_size=lambda:(1366,728); sizes=[]
     for odd in ([5000,3000],[10,10],'big',[1,2,3],[700.5,600],None,[True,600]): api._remember(size=odd); sizes.append(api._size())
-    app.screen_size=was; check('odd sizes in the settings are put right', sizes==[(1366,728),app.SMALLEST]+[app.SIZE]*5, sizes)
+    app.mac.screen_size=was; check('odd sizes in the settings are put right', sizes==[(1366,728),app.SMALLEST]+[app.SIZE]*5, sizes)
 
     pg.click('#clear'); pg.wait_for_timeout(400); check('clear done empties list', states()==[] and pg.locator('#list li').count()==0)
 

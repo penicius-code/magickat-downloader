@@ -1,58 +1,41 @@
 {
- "version": "2.11",
- "python": "3.10",
+ "version": "2.11.1",
  "files": {
   "Docs/Patch notes.txt": {
-   "size": 5995,
-   "sha256": "18177059a0b2d18778c54c53fa1e2fae48d4660519df145d2174e87ea84282e6"
+   "size": 6494,
+   "sha256": "51215ec66ca99b9e138b7d065479531413ec947d490760c17df8cfe0b1c055ff"
   },
   "Docs/READ ME FIRST.txt": {
-   "size": 7192,
-   "sha256": "37528433e6e12a8c4bc3f9216f642baae2c13c294a8dca0834a015e359b78f58"
+   "size": 5293,
+   "sha256": "e9d96ac55d53daadd7987c10b81733ddd42f886de8d9ec0bb6d9c936621c13fa"
   },
   "app.py": {
-   "size": 2836,
-   "sha256": "9250ce04dac7ca1cdd006fced2eab814073f221ac321d74d267b1d3d96de3bf9"
+   "size": 1677,
+   "sha256": "8ecddcd318b8512dcb6be29d73d08d2f99fa041102f032224a20ef556d889a6e"
   },
   "downloader.py": {
-   "size": 25238,
-   "sha256": "bbc5433b17be8834fe2c774686ae7206a773f1d6da48086fababe31d258240db"
+   "size": 25245,
+   "sha256": "f47503f4521ec587d42ebb40f3ad0c495f10b0428c033d10b150101f81b1da32"
   },
   "logo.icns": {
    "size": 642017,
    "sha256": "68e0d59bcf3c712f49899e909828dca3f641db032ad7651cd885051cc86eac4d"
-  },
-  "logo.ico": {
-   "size": 119069,
-   "sha256": "bd9c75deea5d97f9da136b460195c8265094e40a5ab4b92e85eb75f920360618"
   },
   "logo.svg": {
    "size": 3666,
    "sha256": "4d0448df21172a3308dbb6039066d4b870ccf6f056d370970af2ade06797bbf2"
   },
   "mac.py": {
-   "size": 6163,
-   "sha256": "34002e642b1cdb919a1abdf384a65331eb605ffca7fc0a6c8cea0a2e37a21bfb"
-  },
-  "recovery.py": {
-   "size": 7048,
-   "sha256": "1667d2de5f4ceb442db46cb3ca6dfd9829846a5633037c4285f184faeac71416"
+   "size": 6735,
+   "sha256": "ea573b50c7c17a6439ea6c7a016f0dd1d554217d49efb6f26dce70f94ba1ae57"
   },
   "requirements.txt": {
    "size": 44,
    "sha256": "2abaafd58f01504eef418c98579ef22a647ec163bb4f6d62ca2354a28f0a9284"
   },
-  "setup.bat": {
-   "size": 2892,
-   "sha256": "f7206f504bd05822fcc8bddfd48350ff54100149f43bc4bcfed46e4c18beebd8"
-  },
   "setup.command": {
-   "size": 16694,
-   "sha256": "b147da8537d664647916286055c044580404849e7568338c4e9609858400a20e"
-  },
-  "taskbar.py": {
-   "size": 2021,
-   "sha256": "43cc68f6424e4b1aedbf0bf7223baed3999d1b137bd74e1b7077c74a2c349456"
+   "size": 16329,
+   "sha256": "9e4f667157b967632218e6f8b87c5ac7f03ac2d26f78bccc91f7cebebefdf5c2"
   },
   "themes/aqua.css": {
    "size": 1704,
@@ -99,24 +82,16 @@
    "sha256": "27f4a6ba05f549a49474dc70f7da981cb317f1783e1b6ea872b1f45720d2fb66"
   },
   "ui.html": {
-   "size": 41701,
-   "sha256": "b52ad427cbde0fcfdbfc7042d406d7f9b6373e306eca2967c5fe6c80816e3667"
-  },
-  "uninstall.bat": {
-   "size": 2776,
-   "sha256": "65c983a080b9a109ef2fe8d40a90ba6aee610bb5efd99c97803687559c78fb87"
+   "size": 40912,
+   "sha256": "654fec4ddbf687eb526d84196a2d3e84726309867ae24c75788332ab4fadb5ba"
   },
   "uninstall.command": {
-   "size": 4642,
-   "sha256": "dc678ee1b5fa8380759e26ec330d6464001b4bfaf3b9ecd1e214eb5a89ead61d"
-  },
-  "updater.py": {
-   "size": 16055,
-   "sha256": "f4e222e9130a78277bd0df7acff48cd12ec1bb0a27fd3b69d0431aaf23aa41d9"
+   "size": 4697,
+   "sha256": "4058029621b130ab1cc9035d8a9e580c65cf074c599221872e004e5d7f59d136"
   },
   "window.py": {
-   "size": 13706,
-   "sha256": "40d9f538bbcd2996178333772fbefca5b0ec4ccb8b3470c3e4cb2ddcb0a9faa6"
+   "size": 7886,
+   "sha256": "2ce83ddd416afdcf2fa232fd4e3173bd0ac4fca124d3ec3870241e5640447d08"
   }
  }
 }

@@ -8,7 +8,7 @@ PRIVATE="${HOME:?}/Library/Application Support/MagickatDownloader"
 APP="$PRIVATE/app"
 
 listed() {
-    # The files in a manifest.json. Skips names the updater wouldn't accept either.
+    # The files in a manifest.json. Skips names that could lead outside the app's folder.
     /usr/bin/osascript -l JavaScript - "$1" 2>/dev/null <<'JS'
 function run(argv) {
     const text = $.NSString.stringWithContentsOfFileEncodingError(argv[0], $.NSUTF8StringEncoding, null)
@@ -95,7 +95,7 @@ main() {
         exit 1
     fi
     remove_app_files
-    rm -rf "${PRIVATE:?}/venv" "${PRIVATE:?}/new-app" "${PRIVATE:?}"/update-* || LEFT=1
+    rm -rf "${PRIVATE:?}/venv" "${PRIVATE:?}/new-app" "${PRIVATE:?}"/update-* || LEFT=1  # update-*: from versions with an Update button
     # What macOS itself keeps for each app: window positions and web caches.
     for item in "Caches/$IDENTIFIER" "WebKit/$IDENTIFIER" "HTTPStorages/$IDENTIFIER" \
                 "Saved Application State/$IDENTIFIER.savedState" "Preferences/$IDENTIFIER.plist"; do

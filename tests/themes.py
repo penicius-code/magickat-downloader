@@ -18,11 +18,11 @@ with sync_playwright() as p:
                 pg=br.new_page(viewport={'width':w,'height':h})
                 DONE=[it(n,f"0{n} - Song number {n}","done",tag="MP3",existed=True) for n in range(1,10)]
                 data=json.dumps(DONE if filled=='done' else ITEMS if filled else []); already='true' if filled=='done' else 'false'
-                pg.add_init_script("window.pywebview={api:{get_state:async()=>({items:"+data+",notice:{id:0,text:''},updating:false,version:'2.9',already:"+already+"}),get_cover:async()=>true,get_theme:async()=>'"+t+"',get_folder:async()=>'C:\\\\Somewhere\\\\quite long\\\\Downloads'}};addEventListener('DOMContentLoaded',()=>setTimeout(()=>dispatchEvent(new Event('pywebviewready')),30));")
+                pg.add_init_script("window.pywebview={api:{get_state:async()=>({items:"+data+",notice:{id:0,text:''},version:'2.9',already:"+already+"}),get_cover:async()=>true,get_theme:async()=>'"+t+"',get_folder:async()=>'C:\\\\Somewhere\\\\quite long\\\\Downloads'}};addEventListener('DOMContentLoaded',()=>setTimeout(()=>dispatchEvent(new Event('pywebviewready')),30));")
                 pg.goto(PAGE); pg.wait_for_timeout(500)
-                if w==520 and not filled:  # the buttons at the top answer to the mouse (on a Mac, three of them belong to macOS)
+                if w==520 and not filled:  # the buttons at the top answer to the mouse (the other three belong to macOS)
                     pg.mouse.move(200,300); pg.wait_for_timeout(200); shot=lambda: pg.screenshot(clip=dict(x=370,y=0,width=150,height=40)); calm=shot(); looks=[calm]
-                    tops=('#themes',) if sys.platform=='darwin' else ('#min','#full','#close','#themes')
+                    tops=('#themes',)
                     for button in tops:
                         pg.hover(button); pg.wait_for_timeout(200); looks.append(shot())
                     n+=1; bad+=len(set(looks))<=len(tops)
@@ -30,26 +30,26 @@ with sync_playwright() as p:
                     for i,x in enumerate(looks): (SHOTS/f'h_{t}_{i}.png').write_bytes(x)
                     pg.mouse.move(200,300)
                 if w==520 and filled is True:  # and so does everything else you can click
-                    pg.mouse.move(200,12); pg.wait_for_timeout(250); shot=lambda: pg.evaluate("['#go','#update','#clear','#quality','#list li','[value=mp3]'].map(s=>{const c=getComputedStyle(document.querySelector(s));return c.filter+c.boxShadow+c.backgroundColor+c.backgroundImage+c.borderColor})"); calm=shot(); dead=[]
-                    for i,s in enumerate(('#go','#update','#clear','#quality','#list li','label:has([value=mp3])')):
+                    pg.mouse.move(200,12); pg.wait_for_timeout(250); shot=lambda: pg.evaluate("['#go','#clear','#quality','#list li','[value=mp3]'].map(s=>{const c=getComputedStyle(document.querySelector(s));return c.filter+c.boxShadow+c.backgroundColor+c.backgroundImage+c.borderColor})"); calm=shot(); dead=[]
+                    for i,s in enumerate(('#go','#clear','#quality','#list li','label:has([value=mp3])')):
                         pg.hover(s,position=dict(x=9,y=9)); pg.wait_for_timeout(220); now=shot(); dead+=[s] if now[i]==calm[i] else []
                         pg.screenshot(path=str(SHOTS/f'm_{t}_{i}.png'))
                     n+=1; bad+=bool(dead); pg.mouse.move(200,12)
                     if dead: print(t,'does not react to the mouse:',dead)
                 if filled: pg.check('[value=mp3]'); pg.wait_for_timeout(150)
                 r=pg.evaluate("""()=>{const out=[];const box=s=>document.querySelector(s).getBoundingClientRect();
-                  const names=['#url','#quality','#queue','.bar','#status','#mascot','#go','#update','#open','#clear','#stop','#list'];
+                  const names=['#url','#quality','#queue','.bar','#status','#mascot','#go','#open','#clear','#stop','#list'];
                   const gone=getComputedStyle(document.querySelector('#quality')).display=='none'; if(gone&&(innerWidth>510||document.querySelector('#coverbox').hidden)) out.push('quality missing');
                   for(const n of names){if(n=='#quality'&&gone) continue; const b=box(n); if(b.right>innerWidth+1||b.bottom>innerHeight+1||b.left<-1||b.top<-1) out.push(n+' outside window'); if(b.width<8||b.height<4) out.push(n+' collapsed '+Math.round(b.width)+'x'+Math.round(b.height));}
                   const hit=(a,b)=>{const x=box(a),y=box(b);return x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1};
-                  for(const o of ['.bar','#status','#go','#update','#open','#queue']) if(hit('#mascot',o)) out.push('cat overlaps '+o);
+                  for(const o of ['.bar','#status','#go','#open','#queue']) if(hit('#mascot',o)) out.push('cat overlaps '+o);
                   for(const [a,b] of [['#queue','.bar'],['#queue','#status'],['#queue','#go'],['.bar','#status'],['#status','#go'],['#clear','#list']]) if(hit(a,b)) out.push(a+' overlaps '+b);
                   if(document.querySelector('#clear').getBoundingClientRect().bottom>box('#queue').bottom+1) out.push('queue buttons spill out');
                   if(!document.querySelector('#coverbox').hidden){const c=box('#coverbox'), q=box('#quality'), fs=[...document.querySelectorAll('main fieldset')].map(f=>Math.round(f.getBoundingClientRect().right));
                     if(new Set(fs).size>1) out.push('boxes uneven '+fs); if(!gone&&c.right>q.left+1) out.push('switch hits quality');
                     for(const l of document.querySelectorAll('fieldset label')) if(l.getBoundingClientRect().height>24) out.push('label wraps: '+l.textContent.trim());}
                   { const v=box('#ver'), m=box('#mascot'); if(v.left<m.right || v.bottom>m.bottom || m.bottom-v.bottom>14) out.push('version not beside the cat');
-                    if(v.right>innerWidth||v.bottom>innerHeight||v.width<10) out.push('version cut off'); for(const o of ['.bar','#status','#go','#update','#open','#queue']) if(hit('#ver',o)) out.push('version overlaps '+o); }
+                    if(v.right>innerWidth||v.bottom>innerHeight||v.width<10) out.push('version cut off'); for(const o of ['.bar','#status','#go','#open','#queue']) if(hit('#ver',o)) out.push('version overlaps '+o); }
                   { const b=document.querySelector('.bar'), r=document.createRange(); r.selectNodeContents(b); const used=r.getBoundingClientRect(), all=b.getBoundingClientRect();
                     const spare=all.right-used.right; if(spare<4||spare>26||used.height>all.height) out.push('progress line does not fit: '+Math.round(spare)+' px left'); }
                   for(const b of document.querySelectorAll('button,select,input:not([name=kind]):not(#cover)')){ const r=b.getBoundingClientRect(); if(!r.width||b.closest('#list')) continue;  // the window's edges must not cover any button

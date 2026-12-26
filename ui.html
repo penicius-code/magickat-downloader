@@ -114,8 +114,6 @@
   #ver { margin-bottom: 7px; font: bold 11px Tahoma, "DejaVu Sans", sans-serif; letter-spacing: .3px; color: var(--ver, #6c737d); }
   #ver { text-decoration: none; cursor: pointer; }
   #ver:hover, #ver:focus-visible { text-decoration: underline; }
-  #ver.test { line-height: 13px; }
-  #ver.test::before { content: "TEST"; display: inline-block; width: 100%; color: var(--hover); }
   .actions { align-items: flex-end; }
   fieldset, .bar, #status { flex: none; }
   main { min-height: 0; }
@@ -293,8 +291,7 @@
         </g>
         <circle cx="256" cy="256" r="246" fill="none" class="ring" stroke-width="10"/>
         </svg>
-      </div><a id="ver" href="#" draggable="false" title="Open the app's page on GitHub"></a></div>
-      <button class="b" id="update">Update</button>
+      </div><a id="ver" href="#" draggable="false" title="Open the app's page on GitHub. New versions are there."></a></div>
       <button class="b" id="open">Open folder</button>
       <button class="b" id="go">Download</button>
     </div>
@@ -410,7 +407,7 @@
 
   // ---- showing the queue ----
   const rows = new Map();
-  let state = { items: [], notice: { id: 0, text: "" }, updating: false };
+  let state = { items: [], notice: { id: 0, text: "" } };
   let selected = null, lastActive = null;
   let notice = { id: 0, text: "", until: 0 };
 
@@ -457,7 +454,6 @@
     const list = state.items;
     const picked = list.find(i => i.id === selected);
     if (picked && picked.state === "failed") return picked.error;
-    if (state.updating) return state.step || "Updating\u2026";
     if (Date.now() < notice.until) return notice.text;
     const done = list.filter(i => i.state === "done").length;
     const failed = list.filter(i => i.state === "failed").length;
@@ -583,21 +579,17 @@
     $("count").textContent = list.length ? done + " of " + list.length + " done" : "";
     $("clear").disabled = list.length === left;
     $("stop").disabled = !left;
-    $("go").disabled = $("update").disabled = $("browse").disabled = state.updating;
     // Something is happening, but there is no percentage for it.
-    const searching = state.updating || (!now && left > 0);
+    const searching = !now && left > 0;
     setBar(searching ? "search" : now ? "run" : "rest", now ? now.percent : (done && !left && !stopped ? 100 : 0));
     $("status").textContent = statusText();
     $("ver").textContent = state.version ? "v" + state.version : "";
-    $("ver").classList.toggle("test", !!state.test);
   }
 
   async function refresh() {
     state = await api().get_state();
     if (state.notice.id !== notice.id)
       notice = { id: state.notice.id, text: state.notice.text, until: state.notice.sticky ? Infinity : Date.now() + 5000 };
-    // News about an update stays until there is something else to show.
-    if (state.items.some(i => UNFINISHED.includes(i.state))) notice.until = Math.min(notice.until, Date.now() + 5000);
     draw();
   }
 
@@ -610,11 +602,9 @@
   $("stop").onclick = async () => { await api().stop_all(); refresh(); };
   $("browse").onclick = async () => { $("folder").value = await api().choose_folder(); };
   $("open").onclick = () => api().open_folder();
-  $("update").onclick = async () => { await api().update(); refresh(); };
   $("ver").onclick = e => { e.preventDefault(); api().open_page(); };
   $("min").onclick = () => api().minimize();
   $("close").onclick = async () => {
-    if (state.updating && await ask("An update is running. Close anyway?", ["Keep updating", "Close anyway"]) !== 1) return;
     if (state.items.some(i => UNFINISHED.includes(i.state)) &&
         await ask("Downloads are still running. Close anyway?", ["Keep downloading", "Close anyway"]) !== 1) return;
     api().close();

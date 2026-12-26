@@ -1,73 +1,43 @@
-"""Starts Magickat Downloader. The window is window.py, the queue is downloader.py.
-
-Keep this file and recovery.py small and boring: together they put the old version
-back when an update goes wrong, so they have to work even when nothing else does.
-"""
-import ctypes
+"""Starts Magickat Downloader. The window is window.py, the queue is downloader.py, and mac.py talks to macOS."""
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 sys.dont_write_bytecode = True  # keeps a __pycache__ folder out of the app folder
 
-# Without a console (pythonw) there is no stdout.
-if sys.stdout is None:
-    sys.stdout = open(os.devnull, "w")
-if sys.stderr is None:
-    sys.stderr = open(os.devnull, "w")
+import mac
 
-import recovery
+HERE = Path(__file__).resolve().parent
 
 
 def tell(text):
-    """A plain system message, for when there is no window of our own to say it in."""
-    if os.name == "nt":
-        ctypes.windll.user32.MessageBoxW(None, text, "Magickat Downloader", 0x40)
-    elif sys.platform == "darwin":
-        subprocess.run(["osascript", "-e", "on run words", "-e", "activate", "-e",
-                        'display alert "Magickat Downloader" message (item 1 of words)', "-e", "end run", text],
-                       capture_output=True, stdin=subprocess.DEVNULL)
-    else:
-        print(text)
+    """A plain Mac alert, for when there is no window of our own to say it in."""
+    subprocess.run(["osascript", "-e", "on run words", "-e", "activate", "-e",
+                    'display alert "Magickat Downloader" message (item 1 of words)', "-e", "end run", text],
+                   capture_output=True, stdin=subprocess.DEVNULL)
 
 
 def repair():
-    """Downloads the Python packages again, for example after a power cut during an update."""
+    """Downloads the Python packages again if some are gone."""
     tell("Some parts of the app are missing. Click OK to download them again.\n"
          "It takes a minute or two, then the app opens by itself.")
-    command = [sys.executable, "-m", "pip", "install", "--force-reinstall",
-               "-r", str(recovery.HERE / "requirements.txt")]
-    return subprocess.run(command, capture_output=True, stdin=subprocess.DEVNULL,
-                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode == 0
+    command = [sys.executable, "-m", "pip", "install", "--force-reinstall", "-r", str(HERE / "requirements.txt")]
+    return subprocess.run(command, capture_output=True, stdin=subprocess.DEVNULL).returncode == 0
 
 
 def main():
-    if "--check" in sys.argv:  # an update tries a new version this way before installing it
-        import updater
-        import window
-        updater.check_folder()
-        return
-    if recovery.start():
-        recovery.launch()  # the old version is back, so begin again with its files
-        return
     try:
         import window
-        reopen = window.main()
+        window.main()
     except Exception as error:
-        if recovery.give_up():
-            recovery.launch()
-        elif isinstance(error, ImportError) and "--repaired" not in sys.argv and repair():
-            recovery.launch("--repaired")
+        if isinstance(error, ImportError) and "--repaired" not in sys.argv and repair():
+            mac.launch(HERE, "--repaired")
         else:
-            place = recovery.HERE if sys.platform == "darwin" else "the app's folder"
-            tell(f"Magickat Downloader couldn't start. Check your internet, then run {recovery.SETUP} "
-                 f"in {place}. It won't touch your downloads.\n\n({error})")
-        return
-    if reopen:
-        recovery.launch()
+            tell("Magickat Downloader couldn't start. Check your internet, then run setup.command "
+                 f"in {HERE}. It won't touch your downloads.\n\n({error})")
 
 
 if __name__ == "__main__":
     main()
-    if sys.platform == "darwin":
-        os._exit(0)  # the closed window can leave a thread waiting forever, and with it a dead app in the Dock
+    os._exit(0)  # the closed window can leave a thread waiting forever, and with it a dead app in the Dock

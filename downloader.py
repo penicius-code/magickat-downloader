@@ -35,7 +35,7 @@ def explain(error):
     if "/photo/" in low and "unsupported url" in low:
         return "TikTok photo posts aren't supported, only videos."
     if "instagram" in low and ("empty media" in low or "login" in low):
-        return "Instagram wouldn't share this post. It may be private or need a login. Try Update, then again."
+        return "Instagram wouldn't share this post. It may be private or need a login. Updating the app can help too."
     if "there is no video in this post" in low:
         return "This post has no video. Photos aren't supported."
     if "private video" in low:

@@ -1,19 +1,11 @@
-MAGICKAT DOWNLOADER - READ THIS BEFORE RUNNING SETUP
+MAGICKAT DOWNLOADER FOR MAC - READ THIS BEFORE RUNNING SETUP
 
 WHAT YOU NEED
-- Windows 10 or 11, or a Mac with macOS 12 or newer
+- A Mac with macOS 12 or newer
 - An internet connection
+(On Windows, use the original: https://github.com/FiZi117/magickat-downloader)
 
-HOW TO INSTALL ON WINDOWS
-1. Unzip the whole folder somewhere permanent. Don't run it from inside the zip.
-2. Double-click setup.bat (it is in the main folder, not in this Docs folder).
-   If Windows warns you, choose "More info", then "Run anyway".
-   Only do this if you got the folder from someone you trust.
-3. Accept the install prompts. If it asks you to run setup.bat again, do that.
-4. Restart your PC once.
-5. Open "Magickat Downloader" from your Desktop (the cat icon).
-
-HOW TO INSTALL ON A MAC
+HOW TO INSTALL
 1. Unzip the whole folder (a double-click does it).
 2. Double-click setup.command (it is in the main folder, not in this Docs folder).
    Your Mac will probably refuse, because the file comes from the internet.
@@ -30,35 +22,28 @@ HOW TO INSTALL ON A MAC
 You can delete the unzipped folder afterwards. If the app ever breaks, run
 setup.command again. Your settings are kept.
 
-LOST THE DESKTOP ICON? (WINDOWS)
-The main folder has its own "Magickat Downloader" shortcut. Copy it and paste
-it on your Desktop. It appears there after you have run setup.bat.
+HOW TO UPDATE
+The app never updates itself. Click the version number beside the cat to see
+if there is a newer one.
+1. Close the app.
+2. Download the new folder, unzip it and run setup.command from there, just
+   like the first time. Your settings, your downloads and files you added are
+   left alone.
+Do the same when downloads stop working: setup also gets the newest yt-dlp,
+which keeps up with changes on YouTube and other sites.
 
-WHAT SETUP.BAT DOES (WINDOWS)
-1. Installs these with winget (Windows' own installer), only if it can't find them:
-   - Python 3.13   runs the app (3.11 and 3.12 are fine too)
-   - FFmpeg        makes MP3s and joins video with audio
-   - Deno          helps yt-dlp get through YouTube's checks
-2. Creates a private folder for the app's Python packages:
-   %LOCALAPPDATA%\MagickatDownloader
-3. Downloads these packages into it (plus the smaller ones they depend on).
-   The list is in requirements.txt:
-   - yt-dlp        does the downloading
-   - curl_cffi     needed for TikTok and Instagram
-   - pywebview     shows the app window
-   - pip           the package installer, updated to the latest version
-4. Creates a "Magickat Downloader" shortcut on your Desktop, and a second one
-   in the main folder.
-5. If an older version left a "YouTubeDownloader" folder behind, moves its
-   files to the Recycle Bin.
-
-WHAT SETUP.COMMAND DOES (MAC)
+WHAT SETUP.COMMAND DOES
 1. Installs Python 3.13, FFmpeg and Deno with Homebrew (https://brew.sh), only
    if it can't find them. Any Python from Homebrew or python.org is fine from
    3.11 on. If Homebrew itself is needed and missing, it asks you first.
 2. Creates a private folder and copies the app into it:
    ~/Library/Application Support/MagickatDownloader
-3. Downloads the same packages as on Windows into that folder.
+3. Downloads these packages into that folder (plus the smaller ones they
+   depend on). The list is in requirements.txt:
+   - yt-dlp        does the downloading
+   - curl_cffi     needed for TikTok and Instagram
+   - pywebview     shows the app window
+   - pip           the package installer, updated to the latest version
 4. Puts "Magickat Downloader" in Applications. If you may not change that
    folder, it goes in the Applications folder inside your home folder.
 
@@ -83,9 +68,8 @@ USING IT
 - Works with YouTube, TikTok and Instagram videos. Photo posts and private
   accounts are not supported.
 - Quality: if a video doesn't have the one you picked, you get the closest.
-  4K files are very big. If Windows' own player or QuickTime on a Mac won't
-  open a 4K or 1440p file, use VLC (or IINA on a Mac). "1080p Premium" is a
-  paid YouTube tier and isn't included.
+  4K files are very big. If QuickTime won't open a 4K or 1440p file, use VLC
+  or IINA. "1080p Premium" is a paid YouTube tier and isn't included.
 - MP3 covers: pick MP3 and leave "Save album cover" on. The video's picture
   is cut to a square and stored inside the song. A song you already saved is
   not changed, so delete it first if you want it with a cover.
@@ -93,30 +77,13 @@ USING IT
 - "Theme" changes the look.
 - Drag any edge or corner of the window to resize it. Double-click the top
   bar for full size, and again to go back.
-- To pin it: with the app open, right-click the cat on the taskbar and
-  choose "Pin to taskbar". Unpin it the same way before removing the app.
-  On a Mac, right-click the cat in the Dock: Options > Keep in Dock.
-- On a Mac, paste with Cmd+V. The red, yellow and green buttons work as in any
+- To keep it in the Dock: with the app open, right-click the cat there and
+  choose Options > Keep in Dock.
+- Paste with Cmd+V. The red, yellow and green buttons work as in any
   other Mac app: close, minimize and full screen.
-- If downloads stop working, click "Update".
-- Updates: "Update" gets everything that is new: the app itself, yt-dlp and
-  the other packages it needs. The app then closes and opens again by itself.
-  Your settings, your downloads and files you added are left alone. If
-  anything goes wrong, you keep the version you had.
-- Update waits until the queue is finished, and nothing can be added to the
-  queue while it runs.
-- Windows: don't move this folder after setup, or the shortcut stops working.
-  If you do move it, run setup.bat again.
+- If downloads stop working, see "How to update" above.
 
-HOW TO REMOVE IT FROM WINDOWS
-1. Close the app.
-2. Double-click uninstall.bat in the main folder, then type Y and press Enter.
-It removes the shortcuts, the app's files and the private Python
-packages. Your downloads are kept, and so is anything else you added to
-the folder. Python, FFmpeg and Deno stay installed. Remove them in
-Settings > Apps if nothing else on your PC uses them.
-
-HOW TO REMOVE IT FROM A MAC
+HOW TO REMOVE IT
 1. Close the app.
 2. In Finder, choose Go > Go to Folder, paste this and press Enter:
    ~/Library/Application Support/MagickatDownloader/app

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Installs Magickat Downloader on a Mac. Running it again also repairs it.
+# Installs Magickat Downloader on a Mac. Running it again repairs it and gets the newest yt-dlp.
+# Running it from a newer download updates the app.
 # Written for the bash 3.2 that every Mac has. Everything is in functions, so bash has
 # read the whole file before anything on the disk changes.
 
@@ -103,7 +104,7 @@ Run setup.command again to try once more. You can also install them yourself fir
 # ---- the app's files ----
 
 listed() {
-    # The files in a manifest.json, as "sha256  name". Skips names the updater wouldn't accept either.
+    # The files in a manifest.json, as "sha256  name". Skips names that could lead outside the app's folder.
     /usr/bin/osascript -l JavaScript - "$1" <<'JS'
 function run(argv) {
     const text = $.NSString.stringWithContentsOfFileEncodingError(argv[0], $.NSUTF8StringEncoding, null)
@@ -130,14 +131,8 @@ copy_app() {
     [ -n "$list" ] || failed "manifest.json can't be read. Download the app again."
     names="$(printf '%s\n' "$list" | cut -c67-)"
     if [ "$FROM" -ef "$APP" ]; then  # run from the installed app: there is nothing to copy
-        if intact "$list"; then
-            forget_updates
-        elif ls "$PRIVATE"/update-*/journal.json >/dev/null 2>&1; then
-            echo "An update was interrupted. The app puts the old version back when you open it."
-        else
-            stop "Some of the app's files are damaged.
+        intact "$list" || stop "Some of the app's files are damaged.
 Download the app again, unzip the whole folder and run setup.command from there."
-        fi
         return
     fi
     while IFS= read -r name; do
@@ -156,15 +151,13 @@ Move it out of $APP, then run setup.command again." ;;
         old_names="$(printf '%s\n' "$old_list" | cut -c67-)"
         have="$(version_in "$APP/manifest.json")"
         if [ -n "$old_list" ] && newer "$have" "$VERSION" && intact "$old_list"; then
-            echo "The app has already updated itself to version $have, so that one stays."
+            echo "You already have version $have, which is newer than this one, so that one stays."
             VERSION="$have"
-            forget_updates
             return
         fi
     fi
 
     mkdir -p "$APP" || failed
-    forget_updates
     while IFS= read -r name; do
         target="$APP/$name"
         mkdir -p "$(dirname "$target")" || failed
@@ -185,14 +178,6 @@ Move it out of $APP, then run setup.command again." ;;
 
 intact() {  # is every file of this list in the installed app exactly as it should be?
     (cd "$APP" && printf '%s\n' "$1" | shasum -a 256 -c - >/dev/null 2>&1)
-}
-
-forget_updates() {
-    # A half-finished update must not undo the files you have now.
-    local folder
-    for folder in "${PRIVATE:?}"/update-*; do
-        [ -d "$folder" ] && rm -rf "${folder:?}"
-    done
 }
 
 put() {
@@ -318,7 +303,7 @@ PYTHON="$PRIVATE/venv/bin/python"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 STUB="$HERE/Magickat Downloader"  # Python under our own name, so the Dock shows the cat
 
-export MAGICKAT_LAUNCHER="$HERE/launcher"  # the app opens this again after an update
+export MAGICKAT_LAUNCHER="$HERE/launcher"  # the app opens this again after repairing itself
 # Apps opened from the Dock don't get to see Homebrew, where FFmpeg and Deno are.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.deno/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 unset PYTHONHOME PYTHONPATH __PYVENV_LAUNCHER__
@@ -363,7 +348,7 @@ running() {
 
 main() {
     umask 022
-    [ "$(uname)" = Darwin ] || stop "This is the Mac setup. On Windows, use setup.bat."
+    [ "$(uname)" = Darwin ] || stop "This is for a Mac. For Windows, get https://github.com/FiZi117/magickat-downloader"
     [ "$(id -u)" -ne 0 ] || stop "Run setup.command without sudo. It installs the app for the person who runs it."
     [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 12 ] || stop "The app needs macOS 12 or newer."
     FROM="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" || failed

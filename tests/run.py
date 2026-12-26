@@ -1,11 +1,11 @@
 """Runs every test:  python tests/run.py          (or only some:  python tests/run.py cover quality)
 
-Needs FFmpeg and Google Chrome (or Chromium), on Linux or a Mac. The Python packages are installed
+Needs FFmpeg and Google Chrome (or Chromium), on a Mac. The Python packages are installed
 into a temporary folder. Ends with "ALL GOOD" and exit code 0 only if everything passed.
 """
 import os, re, subprocess, sys, time, venv
 from common import APP, HERE, TMP, make_site
-ALL = ('shapes', 'names', 'same_title', 'taskbar_id', 'themes', 'messages', 'cover', 'quality', 'cancel', 'window_ui', 'mac_window', 'update')
+ALL = ('shapes', 'names', 'same_title', 'start', 'themes', 'messages', 'cover', 'quality', 'cancel', 'window_ui', 'mac_window')
 home = TMP / 'venv'; python = home / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
 print('Getting ready...', flush=True)
 if not python.exists(): venv.create(home, with_pip=True)

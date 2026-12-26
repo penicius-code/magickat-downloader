@@ -1,5 +1,7 @@
-"""Mac only: opens files and moves the window's edges. The Windows side of this is in window.py."""
+"""Everything that talks to macOS itself: files, the window, and opening the app again."""
+import os
 import subprocess
+import sys
 import threading
 
 BUNDLE = "com.fizi117.magickat-downloader"  # the same as in setup.command
@@ -16,6 +18,16 @@ def open_file(path):
     result = subprocess.run(["open", path], stdin=subprocess.DEVNULL, capture_output=True, text=True)
     if result.returncode != 0:
         raise OSError(result.stderr.strip())
+
+
+def launch(folder, *args):
+    """Opens the app again. Call this last, right before this one ends."""
+    command = [sys.executable, str(folder / "app.py")]
+    launcher = os.environ.get("MAGICKAT_LAUNCHER", "")
+    if os.path.isfile(launcher) and os.access(launcher, os.X_OK):
+        command = [launcher]  # the app itself, so that the Dock doesn't show "Python"
+    subprocess.Popen([*command, *args], cwd=folder, close_fds=True, start_new_session=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 # ---- the window ----
