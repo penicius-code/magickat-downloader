@@ -7,13 +7,15 @@ legend{color:#1d2733;font-weight:bold;text-transform:uppercase;font-size:10px;le
 input[type=text],select{background:#0c1410;color:#62ff6a;border:2px inset #8a929d;font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:11px}
 input::placeholder{color:#3d9c45}
 input[type=radio]{accent-color:#1f8f2a}
-#status{background:#0c1410;color:#62ff6a;border:2px inset #8a929d;padding:6px 8px;font-family:"DejaVu Sans Mono",Consolas,monospace;text-shadow:0 0 5px #3f8;min-height:36px}
+#status{background:#0c1410;color:#62ff6a;border:2px inset #8a929d;padding:6px 8px;font-family:"DejaVu Sans Mono",Consolas,monospace;text-shadow:0 0 5px #3f8;font-size:11px}
 button.b{border:1px solid #3c4450;border-radius:4px;text-transform:uppercase;font-weight:bold;font-size:10px;height:28px;background:linear-gradient(#fff,#cfd4db 50%,#98a1ae 52%,#c5cad2);box-shadow:0 2px 2px #0004}
 #go{color:#fff;background:linear-gradient(#ffd08a,#ff9417 50%,#e06c00 52%,#ffab3d);text-shadow:0 -1px #8a4200}
 .bar{--lit:#62ff6a;--glow:#3f8;--unlit:#28592e;background:#0c1410;border:2px inset #8a929d;border-radius:0;height:24px}
-#list{background:#0c1410;color:#62ff6a;border:2px inset #8a929d;font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:10px;--ok:#d5ffd8;--bad:#ff8a7a}
-#list li.active{background:#1f4a28}
-#list{scrollbar-color:#3d7a48 #0c1410}
+:is(#list,#pages){background:#0c1410;color:#62ff6a;border:2px inset #8a929d;font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:10px;--ok:#d5ffd8;--bad:#ff8a7a}
+:is(#list,#pages) li.active{background:#1f4a28}
+:is(#list,#pages){scrollbar-color:#3d7a48 #0c1410}
 .sw{--on:#0a7a14}
 .title{--glow:#ff9417}.cap:hover{background:linear-gradient(#fff,#ffd9a3);border-color:#c96a0c}.cap.x:hover{color:#fff;background:linear-gradient(#ff9d8a,#c6361a);border-color:#7a1c0c}
 body{--hover:#ff9417}
+/* the options are wider here, so the cover switch gets its short name sooner */
+@media (max-width:550px){.sw .long{display:none}.sw .brief{display:inline}}

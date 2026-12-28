@@ -15,3 +15,4 @@ def start(directory, port=8765):
     s = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(H, directory=directory))
     s.handle_error = lambda *a: None
     threading.Thread(target=s.serve_forever, daemon=True).start()
+    return s

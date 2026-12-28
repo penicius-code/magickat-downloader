@@ -48,32 +48,38 @@ WHAT SETUP.COMMAND DOES
    folder, it goes in the Applications folder inside your home folder.
 
 USING IT
-- Paste a link, pick MP4 or MP3, then press Enter or click Download. It joins
-  the queue, so you can paste the next one straight away. Several links can
-  be pasted at once.
+- Paste a link, pick Video or Audio, then press Enter or click Download. It
+  joins the queue, so you can paste the next one straight away. Several links
+  can be pasted at once, and you can also drop a link on the window.
+- File types: click the question mark beside them. MP4 and MP3 play almost
+  everywhere. QuickTime can't open MKV, WebM, Opus or some 4K files; the free
+  app VLC can.
+- Only a part: click the scissors beside the link box, set the start and the
+  end, then OK. A GIF can be 15 seconds long.
 - Playlists: paste the playlist's link. If your video is part of a playlist,
   the app asks whether you want just that one or all of them. A playlist gets
-  its own folder (up to 500 videos), named after the playlist and the
-  format, such as "Angel mp3" or "Angel mp4". With "Save album cover" off,
-  it is "Angel mp3 - no cover". An MP4 quality other than 1080p is added,
-  such as "Angel mp4 720p".
+  its own folder (up to 500 videos).
 - File names are the video's title. "(2)" means a different video had the
   same title. The video's source is noted inside the file, under Comments.
-- In the queue: the X removes or cancels, the round arrow tries a failed one
-  again, and clicking a failed one shows why. The folder button on a finished
-  one opens its folder with the file selected. A double-click opens the file
-  itself.
-- "Stop all" keeps the list. The round arrow downloads a stopped one after all.
-- Keep the app open until the queue is finished.
-- Works with YouTube, TikTok and Instagram videos. Photo posts and private
-  accounts are not supported.
+- In the queue: the X removes or cancels, the round arrow tries one again, and
+  clicking a failed one shows why. The folder button on a finished one opens
+  its folder. A double-click opens the file itself. Drag a waiting one up or
+  down to change the order.
+- "Stop all" keeps the list, and "Start all" goes on with it.
+- Close the app before everything is saved, and the rest is in the list again
+  next time. Nothing starts by itself: click "Start all".
+- The clock beside "Theme" opens your history, stats and achievements. All of
+  it stays on your Mac. You can clear the history or switch it off there.
+- The cat in the Dock shows how far the downloads are.
+- Works with YouTube, TikTok and Instagram videos, and many other sites. Photo
+  posts and private accounts are not supported.
 - Quality: if a video doesn't have the one you picked, you get the closest.
-  4K files are very big. If QuickTime won't open a 4K or 1440p file, use VLC
-  or IINA. "1080p Premium" is a paid YouTube tier and isn't included.
-- MP3 covers: pick MP3 and leave "Save album cover" on. The video's picture
-  is cut to a square and stored inside the song. A song you already saved is
-  not changed, so delete it first if you want it with a cover.
+  4K files are very big. "1080p Premium" is a paid YouTube tier and isn't
+  included.
+- Covers: pick Audio and leave "Save album cover" on. A song you already saved
+  is not changed, so delete it first if you want it with a cover.
 - Files go to your Downloads folder unless you pick another with "Browse".
+  The app remembers it.
 - "Theme" changes the look.
 - Drag any edge or corner of the window to resize it. Double-click the top
   bar for full size, and again to go back.
@@ -88,8 +94,8 @@ HOW TO REMOVE IT
 2. In Finder, choose Go > Go to Folder, paste this and press Enter:
    ~/Library/Application Support/MagickatDownloader/app
 3. Double-click uninstall.command, then type Y and press Enter.
-It removes the app, its settings and the private Python packages. Your
-downloads are kept, and so is anything you added to that folder. Python,
+It removes the app, its settings, its history and the private Python packages.
+Your downloads are kept, and so is anything you added to that folder. Python,
 FFmpeg, Deno and Homebrew stay installed.
 
 PLEASE NOTE

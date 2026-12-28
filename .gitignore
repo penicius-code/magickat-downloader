@@ -1,5 +1,6 @@
 settings.json
-*.lnk
+queue.json
+history.json
 __pycache__/
 *.pyc
 *.updating

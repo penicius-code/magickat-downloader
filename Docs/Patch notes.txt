@@ -1,6 +1,51 @@
 MAGICKAT DOWNLOADER - PATCH NOTES
-Newest first. This is the Mac version. Up to 2.11 the notes are those of the
+Newest first. This is the Mac version. The notes up to 2.11 are those of the
 original for Windows, so some of it doesn't apply here.
+
+1.0 - 28 December 2026
+The first official release of the original, now on the Mac. The versions before
+it were test versions, so 1.0 is newer than 2.11.1.
+Added
+- A file type for videos: MP4, MKV or Original. MP4 is still the first choice.
+- A file type for audio too: MP3, M4A, WAV or Original, which is the site's own
+  sound without converting it.
+- MP3s can be 128, 192, 256 or 320 kbps. 192 is still the first choice.
+- The question mark beside the file types explains them all. The queue shows
+  the type that was really saved.
+- GIF: pick up to 15 seconds and get them as a moving picture.
+- The scissors beside the link box save only a part of a video or song. The
+  file's name says which part it is.
+- The clock beside "Theme" opens your history, some stats and 16 achievements.
+  It is only kept on your Mac, and you can switch it off or clear it.
+- Four new themes: Game Portal, Clear Green, White Console and Scene Kid.
+- A link can be dropped anywhere on the window.
+- Drag a waiting download up or down to change the order.
+- "Start all" downloads everything that is stopped or failed.
+- Downloads that weren't finished when you closed the app are in the list
+  again next time, waiting for "Start all".
+- The app remembers your folder, and what you picked under Options.
+- Songs get their title, artist and album, if the site knows all three. M4A
+  and Original songs get a cover too.
+- Chapters are saved inside the video, if it has them.
+- The queue shows how big each saved file is.
+- Only on the Mac: the cat in the Dock shows how far the downloads are, and
+  jumps once when they are finished.
+Changed
+- Faster: each link is looked up once instead of twice, and the next video in
+  the list is looked up while the one before it downloads.
+- Lighter: the window only draws what has changed.
+- Clearer messages when something goes wrong, with what you can do about it.
+- If YouTube refuses a video, the app tries it once more at the end by itself.
+- If a site blocks your Mac for a while, the app stops asking it again and
+  again, and says so.
+Fixed
+- If the connection broke off, a video could be saved with a piece missing. The
+  app now tries again, and says so if it can't get the whole video.
+- A download that failed could leave a half-finished file in your folder.
+- Old or small videos that an MP4 can't hold as they are used to fail. The app
+  now converts them.
+- Closing the app also ends a conversion that is still running.
+- The list no longer jumps back when you have scrolled to another place in it.
 
 2.11.1 - 26 December 2026
 The first version for Mac only.

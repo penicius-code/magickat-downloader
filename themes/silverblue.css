@@ -12,8 +12,8 @@ button.b{border-radius:12px;height:25px;border-color:#4a68a8;background:linear-g
 #status{color:#0d2a6e}
 .actions{margin:auto -10px 0;padding:6px 14px 6px 10px;height:86px;align-items:center;border-radius:0 0 5px 5px;background:linear-gradient(#6f97e6,#2a54b0 45%,#0f2a70 55%,#1d479e);border-top:1px solid #0d2260}
 #go{width:70px;min-width:70px;height:70px;border-radius:50%;padding:0;font-weight:bold;font-size:10px;color:#fff;border:3px solid #cfe0ff;text-shadow:0 1px #0a3a0a;background:radial-gradient(circle at 50% 25%,#e2ffcf,#57c232 45%,#1c7a12)}
-#list{border-color:#8ea4d2}
-#list li.active{background:#d6e4ff}
+:is(#list,#pages){border-color:#8ea4d2}
+:is(#list,#pages) li.active{background:#d6e4ff}
 .sw{--on:#3a66c8}
 #ver{--ver:#a3a9b4}
 @media (max-height:555px){.actions{height:68px;padding-top:3px;padding-bottom:3px}#go{width:61px;min-width:61px;height:61px;font-size:9px;border-width:2px}}

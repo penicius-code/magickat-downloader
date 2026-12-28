@@ -1,0 +1,16 @@
+body{font-family:"Segoe UI","Open Sans",sans-serif;background:#c6ccd1;padding:0 5px 5px;border-radius:14px}
+.title{background:linear-gradient(#fff,#e3e7ea);margin:0 -5px;height:34px;padding-left:14px;color:#5d676f;text-shadow:none;font-weight:600;border-bottom:2px solid #35bfe8}
+.cap{border-radius:50%;border:2px solid #9fdcf0;color:#5d676f;background:#fff}.cap.x{background:#fff;color:#d0503c;border-color:#f0b0a4}
+main{border-radius:0 0 11px 11px;color:#3e474e;background:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22520%22 height=%22200%22 viewBox=%220 0 520 200%22 preserveAspectRatio='none'><path d='M0 34H70C110 34 118 74 170 74H350C402 74 410 34 450 34H520V200H0Z' fill='%23d9dee2'/><path d='M0 34H70C110 34 118 74 170 74H350C402 74 410 34 450 34H520' fill='none' stroke='%2335bfe8' stroke-width='3'/></svg>") 0 100%/100% 112px no-repeat,repeating-linear-gradient(0deg,#0000 0 3px,#0000000a 3px 4px),#f3f5f6}
+fieldset{border:2px solid #c3ccd2;border-radius:16px;background:linear-gradient(#fff,#f0f3f5);box-shadow:0 2px 4px #0002}
+legend{color:#5b666e;font-weight:600;background:#fff;border-radius:8px;padding:0 8px}
+input[type=text],select{border:2px solid #b8c3ca;border-radius:11px;color:#3e474e;padding:0 8px;height:24px}
+input[type=radio]{accent-color:#1aa7d6}
+button.b{height:28px;border-radius:14px;border:2px solid #7fd3ee;color:#4a555d;font-weight:600;background:linear-gradient(#fff,#f2f5f7 60%,#e0e6ea);box-shadow:0 2px 3px #0002}
+button.b:hover:enabled{box-shadow:0 0 0 2px #35bfe8,0 0 8px #35bfe8}
+#go{min-width:108px;color:#fff;border-color:#fff;background:linear-gradient(#4fcdf2,#0f94c4);text-shadow:0 1px #0a6d94;box-shadow:0 0 0 2px #35bfe8,0 2px 4px #0004}
+button.b:disabled{color:#a3adb4;border-color:#ccd5da}
+.bar{--lit:#0b7fa9;--glow:#8fe3ff;--unlit:#b5c2ca;background:#fff;border:2px solid #b8c3ca;border-radius:11px;height:24px}
+:is(#list,#pages){background:#fff;color:#3e474e;border:2px solid #c3ccd2;border-radius:12px;--ok:#28801f;--bad:#c0351f}:is(#list,#pages) li.active{background:#35bfe830}
+#ver{--ver:#5e6970}.sw{--on:#1aa7d6}
+.title{--glow:#35bfe8;--glow-x:#f07a66}body{--hover:#35bfe8}@media (max-height:520px){main{background-size:100% 82px,auto,auto}}

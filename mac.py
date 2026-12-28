@@ -30,6 +30,22 @@ def launch(folder, *args):
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+# ---- the Dock ----
+
+def dock_badge(text):
+    """A small text on the cat in the Dock, such as "64%". Nothing if it is empty."""
+    import AppKit
+    from PyObjCTools import AppHelper
+    AppHelper.callAfter(lambda: AppKit.NSApp.dockTile().setBadgeLabel_(text or None))
+
+
+def dock_bounce():
+    """The cat jumps once, but only if the person is in another app."""
+    import AppKit
+    from PyObjCTools import AppHelper
+    AppHelper.callAfter(lambda: AppKit.NSApp.requestUserAttention_(AppKit.NSInformationalRequest))
+
+
 # ---- the window ----
 
 def in_bundle():

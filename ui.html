@@ -5,6 +5,10 @@
 <title>Magickat Downloader</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* what opens on top of the window: panels, explanations, the menu, notes and questions. The dark themes have their own colors for them */
+  :root { --pop: #fff; --pop-ink: #1c2430; --pop-text: #000; --pop-soft: #5a6675; --pop-edge: #c3cad4; --pop-rim: #667; --pop-frame: #334; --pop-ask: #f4f4f4;
+          --pop-line: #9aa7b8; --pop-rule: #e3e7ec; --pop-box: #fff; --pop-key: #f3f6fa; --pop-over: #dce9fb; --pop-down: #b9d3f7; --pop-low: #eef4fc;
+          --pop-main: #2f7de0; --pop-pick: #316ac5; --pop-on: #fff; }
   html, body { height: 100%; overflow: hidden; }
   body { font: 12px Tahoma, "DejaVu Sans", sans-serif; color: #000; background: #0855dd;
          padding: 0 3px 3px; display: flex; flex-direction: column; -webkit-user-select: none; user-select: none; }
@@ -25,7 +29,7 @@
   body:not(.full) .back, body.full .grow { display: none; }
   /* a Mac puts its own red, yellow and green buttons at the left, 32 pixels high in every theme (see mac.py) */
   body.mac .title { height: 32px; padding-left: 80px; padding-right: 8px; }
-  body.mac .cap { display: none; }
+  body.mac .cap, body.mac #update { display: none; }  /* and it is updated from outside, with setup.command */
   main { flex: 1; background: #ece9d8; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   fieldset { border: 1px solid #d0d0bf; border-radius: 4px; padding: 8px 10px 10px; }
   legend { color: #0046d5; padding: 0 3px; }
@@ -35,7 +39,45 @@
   /* a proper link is in the box: Enter will work */
   #url.ready { border-color: #25b85a; outline: 2px solid #2fd06b; outline-offset: -1px; box-shadow: 0 0 8px 1px #2fd06b99; }
   #url { transition: box-shadow .2s; }
-  label { display: flex; align-items: center; gap: 4px; margin-right: 8px; white-space: nowrap; }
+  /* the scissors, and the panel to pick a part with: white in every theme */
+  #cut { width: 26px; height: 22px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid #7f9db9; border-radius: 3px; background: #fff; color: #1c2430;
+          transition: box-shadow .15s, background-color .15s; }
+  #cut svg { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; pointer-events: none; }
+  #cut:hover { box-shadow: 0 0 6px var(--hover); }
+  #cut.on { background: var(--pop-main); border-color: var(--pop-main); color: var(--pop-on); box-shadow: 0 0 8px 1px var(--pop-main); }
+  #trim { position: fixed; z-index: 11; width: 300px; padding: 12px 14px; border: 1px solid var(--pop-edge); border-radius: 8px; background: var(--pop); color: var(--pop-ink);
+          box-shadow: 0 6px 22px #0007; font: 12px/17px "Segoe UI", "Open Sans", sans-serif; }
+  #trim[hidden] { display: none; }
+  #trim::before { content: ""; position: absolute; top: -6px; left: var(--tip); width: 10px; height: 10px; transform: rotate(45deg);
+          border: solid var(--pop-edge); border-width: 1px 0 0 1px; background: var(--pop); }
+  #trim h2 { display: flex; justify-content: space-between; margin-bottom: 9px; font-size: 13px; }
+  #trim h2 span { font-weight: normal; font-size: 12px; color: var(--pop-soft); }
+  #trim .times { display: flex; align-items: center; gap: 7px; }
+  #trim .times label { display: contents; }
+  #trim .times input { all: unset; box-sizing: border-box; width: 62px; height: 26px; border: 1px solid var(--pop-line); border-radius: 4px; background: var(--pop-box); color: var(--pop-ink);
+          text-align: center; font: 13px/24px "Segoe UI", "Open Sans", sans-serif; cursor: text; }
+  #trim .times input.here { border-color: var(--pop-main); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pop-main) 27%, #0000); }
+  #trim .times input.odd { border-color: #c0271a; box-shadow: 0 0 0 2px #c0271a33; }
+  #length { margin-left: auto; color: var(--pop-soft); white-space: nowrap; }
+  #trim .steps { display: flex; gap: 14px; margin-top: 10px; }
+  #trim .steps > div { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  #trim .steps button { all: unset; display: block; box-sizing: border-box; width: 17px; height: 14px; border: 1px solid var(--pop-line); border-radius: 3px 3px 0 0; background: var(--pop-key); color: var(--pop-ink);
+          text-align: center; font: bold 12px/11px "Segoe UI", "Open Sans", sans-serif; }
+  #trim .steps button + button { border-top: 0; border-radius: 0 0 3px 3px; }
+  #trim .steps button:hover { background: var(--pop-over); }
+  #trim .steps button:active { background: var(--pop-down); }
+  #trim p { margin: 8px 0 10px; color: var(--pop-soft); }
+  #trim .foot { display: flex; align-items: center; justify-content: flex-end; gap: 7px; border-top: 1px solid var(--pop-rule); padding-top: 10px; }
+  #trim .sw { margin: 0 auto 0 0; color: inherit; font: inherit; --on: var(--pop-main); }
+  #trim .foot button { all: unset; box-sizing: border-box; height: 25px; padding: 0 12px; border: 1px solid var(--pop-line); border-radius: 4px; background: var(--pop); color: var(--pop-ink);
+          font: 12px/23px "Segoe UI", "Open Sans", sans-serif; }
+  #trim .foot button:hover { background: var(--pop-over); }
+  #trim .foot #trimok { background: var(--pop-main); border-color: var(--pop-main); color: var(--pop-on); }
+  #trim .foot #trimok:hover { background: color-mix(in srgb, var(--pop-main) 82%, #000); }
+  #trim button:focus-visible { outline: 2px solid var(--pop-main); outline-offset: 1px; }
+  /* a link is being dragged over the window: this is where it will land */
+  #url.drop { outline: 2px dashed var(--hover); outline-offset: 1px; box-shadow: 0 0 12px 2px var(--hover); }
+  label { display: flex; align-items: center; gap: 4px; margin-right: 3px; white-space: nowrap; }
 
   /* the on/off switch; each theme sets its own --on colour */
   .sw { position: relative; gap: 6px; margin: 0 0 0 4px; --on: #2f9e44; }
@@ -48,7 +90,28 @@
   .sw input:checked + span { background: var(--on); }
   .sw input:checked + span::after { left: 16px; }
   .sw input:focus-visible + span { outline: 2px solid var(--on); outline-offset: 2px; }
-  #quality.short { width: 84px; min-width: 0; }
+  .sw.off { opacity: .5; }
+  .sw b { font-weight: inherit; }
+  .sw .brief { display: none; }
+  #quality:disabled { opacity: .45; }
+  #quality, #rate { min-width: 0; }  /* these give way first when the window is narrow */
+  #sound, #rate { padding: 0 2px 0 5px; }
+  #sound { flex: none; }
+  #rate { width: 84px; }
+  #rate:disabled { opacity: .45; }
+  main > fieldset { min-width: 0; }
+  .row select[hidden] { display: none; }
+  /* the small question mark, and what it opens: white in every theme */
+  .help { width: 16px; height: 16px; flex: none; margin-left: auto; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: none; color: inherit;
+          font: bold 11px/13px Tahoma, "DejaVu Sans", sans-serif; opacity: .65; transition: opacity .15s, box-shadow .15s; }
+  .help:hover, .help[aria-expanded=true] { opacity: 1; box-shadow: 0 0 6px var(--hover); }
+  #about { position: fixed; z-index: 11; width: 300px; padding: 11px 13px; border: 1px solid var(--pop-edge); border-radius: 8px; background: var(--pop); color: var(--pop-ink);
+          box-shadow: 0 6px 22px #0007; font: 12px/17px "Segoe UI", "Open Sans", sans-serif; }
+  #about[hidden], #about dl[hidden] { display: none; }
+  #about::before { content: ""; position: absolute; top: -6px; left: var(--tip); width: 10px; height: 10px; transform: rotate(45deg);
+          border: solid var(--pop-edge); border-width: 1px 0 0 1px; background: var(--pop); }
+  #about dt { font-weight: bold; }
+  #about dd + dt { margin-top: 8px; }
   button.b { font: inherit; min-width: 75px; height: 23px; padding: 0 10px; border: 1px solid #003c74;
              border-radius: 3px; background: linear-gradient(#fff, #ecebe5 85%, #d6d0c5); }
   /* what can be clicked answers softly to the mouse; each theme picks its --hover colour */
@@ -61,8 +124,8 @@
   label:hover > input[type=radio]:not(:checked) { box-shadow: 0 0 3px 1px color-mix(in srgb, var(--hover) 55%, transparent); }
   .mac label:hover > input[type=radio]:not(:checked) { filter: drop-shadow(0 0 2px var(--hover)); }  /* no box-shadow there on a Mac */
   .sw:hover span { filter: brightness(1.12); }
-  #quality { transition: box-shadow .15s, border-color .15s; }
-  #quality:hover:enabled { border-color: var(--hover); box-shadow: inset 0 0 0 40px color-mix(in srgb, var(--hover) 17%, transparent); }
+  .row select { transition: box-shadow .15s, border-color .15s; }
+  .row select:hover:enabled { border-color: var(--hover); box-shadow: inset 0 0 0 40px color-mix(in srgb, var(--hover) 17%, transparent); }
   button.b:disabled { color: #a1a192; border-color: #c9c7ba; }
   /* the progress line, written like in a terminal; each theme sets its own colours */
   .bar { height: 22px; border: 1px solid #0009; border-radius: 3px; padding: 0 7px; overflow: hidden; white-space: pre;
@@ -70,17 +133,35 @@
          background: #070b08; color: var(--lit); }
   .bar b { font-weight: normal; text-shadow: 0 0 6px var(--glow); }
   .bar i { font-style: normal; color: var(--unlit); }
-  #status { min-height: 30px; line-height: 15px; overflow: hidden; }
+  /* always room for two lines, whatever it says and whatever border a theme gives it, so nothing around it ever moves */
+  #status { box-sizing: content-box; height: 30px; line-height: 15px; overflow: hidden; overflow-wrap: anywhere; }
   .actions { justify-content: flex-end; margin-top: auto; }
   .theme-btn { font: 11px Tahoma, "DejaVu Sans", sans-serif; height: 21px; padding: 0 8px; border: 1px solid #7a8899;
                border-radius: 4px; background: #fffffff0; color: #123; text-shadow: none; letter-spacing: 0; font-style: normal; text-transform: none; }
-  #menu { position: fixed; top: 32px; right: 73px; z-index: 10; background: #fff; border: 1px solid #667; box-shadow: 2px 3px 8px #0006; padding: 2px; }
+  #menu { position: fixed; top: 32px; right: 73px; z-index: 10; background: var(--pop); border: 1px solid var(--pop-rim); box-shadow: 2px 3px 8px #0006; padding: 2px; }
   #menu[hidden] { display: none; }
-  #menu button { display: block; width: 150px; text-align: left; font: 12px Tahoma, "DejaVu Sans", sans-serif; border: 0; background: none; color: #000; padding: 5px 8px; }
-  #menu button:hover { background: #316ac5; color: #fff; }
+  #menu button { display: block; width: 150px; text-align: left; font: 12px Tahoma, "DejaVu Sans", sans-serif; border: 0; background: none; color: var(--pop-text); padding: 5px 8px; }
+  #menu button:hover { background: var(--pop-pick); color: var(--pop-on); }
   #menu button[aria-checked=true]::after { content: "\2713"; float: right; }
+  #menu button:focus-visible { background: var(--pop-pick); color: var(--pop-on); outline: none; }
+  /* the list of file types and the small explanations look like the theme menu */
+  #tip { position: fixed; z-index: 10; background: var(--pop); color: var(--pop-text); border: 1px solid var(--pop-rim); box-shadow: 2px 3px 8px #0006; padding: 2px;
+                 font: 12px Tahoma, "DejaVu Sans", sans-serif; }
+  #tip[hidden] { display: none; }
+  #tip { z-index: 15; max-width: 290px; max-height: calc(100vh - 8px); overflow: hidden; padding: 4px 8px 5px; line-height: 16px; white-space: pre-line; overflow-wrap: anywhere; pointer-events: none; }
   #brand { display: flex; flex: none; align-items: flex-end; gap: 5px; margin-right: auto; }
-  #mascot { flex: none; width: 72px; height: 72px; pointer-events: none; }
+  #mascot { flex: none; width: 72px; height: 72px; border-radius: 50%; position: relative; }
+  /* a happy cat comes out of its circle for a moment */
+  #mascot svg .cat { transform-origin: 130px 468px; transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
+  #mascot.happy svg .cat { transform: scale(var(--zoom)); }
+  #mascot.out { z-index: 13; }
+  #mascot.out svg { overflow: visible; }
+  #mascot.out .frame { clip-path: none; }
+  #mascot .lid, #mascot .lip { fill: none; stroke: var(--eye); stroke-width: 15; }
+  #mascot .lip { stroke: #f4f2ff; stroke-width: 7; }
+  #mascot .blush ellipse { fill: #ff8fb8; stroke: none; opacity: .75; }
+  #mascot .hearts path { opacity: 0; }
+  #mascot svg { pointer-events: none; }
   #mascot svg { display: block; width: 100%; height: 100%; }
   /* at rest */
   #mascot { --load: 0; --head: #46426e; --body: #3b3860; --shade: #34315a; --ear: #8fe6da; --eye: #ffd45e; --nose: #ff9dbd;
@@ -96,11 +177,12 @@
   #mascot .load, #mascot .sparks, #mascot .stone { opacity: 0; }
   .busy #mascot .load { opacity: 1; } .busy #mascot .calm { opacity: 0; }
   #mascot .level { transform: translateY(calc((1 - var(--load)) * 156px)); }
-  .busy #mascot .flame { transform-origin: 432px 252px; animation: flicker 1.1s ease-in-out infinite alternate;
+  /* these are all paused: tick() moves them on */
+  .busy #mascot .flame { transform-origin: 432px 252px; animation: flicker 1.1s ease-in-out infinite alternate paused;
             filter: drop-shadow(0 0 calc(8px + var(--load) * 22px) #4aa8ff); }
-  .busy #mascot .wave { animation: wave 1.3s linear infinite; }
+  .busy #mascot .wave { animation: wave 1.3s linear infinite paused; }
   .busy #mascot .sparks { opacity: 1; }
-  .busy #mascot .sparks circle { animation: spark 1.6s ease-out infinite; }
+  .busy #mascot .sparks circle { animation: spark 1.6s ease-out infinite paused; }
   .busy #mascot .sparks circle:nth-child(2) { animation-delay: .55s; } .busy #mascot .sparks circle:nth-child(3) { animation-delay: 1.05s; }
   /* the gem on its forehead; its colour comes from turnGem() */
   #mascot .stone { fill: var(--stone, #ff6fd0); stroke-width: 2; transition: opacity .7s; }
@@ -110,7 +192,7 @@
   @keyframes flicker { from { transform: rotate(-3deg) scale(1, .96); } to { transform: rotate(3deg) scale(1.03, 1.07); } }
   @keyframes wave { to { transform: translateX(-60px); } }
   @keyframes spark { 0% { transform: translateY(26px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { #mascot svg * { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { #mascot svg * { animation: none !important; } #mascot svg .cat { transition: none; } }
   #ver { margin-bottom: 7px; font: bold 11px Tahoma, "DejaVu Sans", sans-serif; letter-spacing: .3px; color: var(--ver, #6c737d); }
   #ver { text-decoration: none; cursor: pointer; }
   #ver:hover, #ver:focus-visible { text-decoration: underline; }
@@ -123,17 +205,21 @@
 
   /* queue */
   #queue { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  #list { flex: 1 1 0; min-height: 0; overflow-y: auto; list-style: none; background: #fff; color: #111;
+  :is(#list, #pages) { flex: 1 1 0; min-height: 0; overflow-y: auto; list-style: none; background: #fff; color: #111;
           border: 1px solid #7f9db9; font-size: 11px; --ok: #1c7a12; --bad: #c0271a; }
   #list:empty::after { content: "Paste a link and press Enter.\A You can keep adding more while it downloads.";
           white-space: pre; display: flex; height: 100%; align-items: center; justify-content: center;
           text-align: center; opacity: .65; line-height: 18px; }
-  #list li { display: flex; align-items: center; gap: 6px; padding: 2px 3px 2px 7px; min-height: 23px;
+  :is(#list, #pages) li { display: flex; align-items: center; gap: 6px; padding: 2px 3px 2px 7px; min-height: 23px;
           border-bottom: 1px solid #8884; }
-  #list li { transition: background-color .15s; }
-  #list li:hover { background: color-mix(in srgb, var(--hover) 11%, transparent); }
+  :is(#list, #pages) li { transition: background-color .15s; }
+  :is(#list, #pages) li:hover { background: color-mix(in srgb, var(--hover) 11%, transparent); }
   #list li.active { background: #316ac526; }
   #list li.failed { cursor: pointer; }
+  /* a row that is dragged to another place follows the mouse, above the others */
+  #list li.held { position: relative; z-index: 1; cursor: grabbing; transition: none; outline: 1px solid var(--hover); outline-offset: -1px;
+          background: color-mix(in srgb, var(--hover) 30%, transparent); box-shadow: 0 3px 10px #0007; }
+  #list:has(.held) { cursor: grabbing; }
   .name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .tag { opacity: .6; font-size: 10px; white-space: nowrap; }
   .state { min-width: 68px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -143,6 +229,7 @@
           font: 13px/18px Tahoma, "DejaVu Sans", sans-serif; }
   .icon:hover { background: #8886; }
   .retry, .show { display: none; }
+  .retry:disabled { opacity: .4; }
   li.failed .retry, li.stopped .retry, li.saved .show { display: block; }
   li.stopped .name, li.stopped .state { opacity: .6; }
   li:not(.failed, .stopped, .saved)::after { content: ""; order: 1; width: 18px; flex: none; }  /* keeps the columns straight */
@@ -151,6 +238,73 @@
   .qfoot { display: flex; align-items: center; gap: 6px; }
   #count { flex: 1; min-width: 0; font-size: 11px; opacity: .8; }
   .qfoot button.b { height: 21px; min-width: 0; padding: 0 9px; font-size: 11px; }
+  /* both of its names keep their room, so it is as wide as the longer one and nothing beside it moves */
+  #stop::before, #stop::after { display: block; height: 0; overflow: hidden; visibility: hidden; }
+  #stop::before { content: "Stop all"; } #stop::after { content: "Start all"; }
+
+  /* ---- history, stats and achievements: they take the place of the boxes above the progress line ---- */
+  #past { width: 26px; height: 21px; flex: none; display: grid; place-items: center; position: relative; margin-right: 3px; padding: 0; border: 1px solid #7a8899; border-radius: 4px;
+          background: #fffffff0; color: #123; transition: box-shadow .12s, background-color .12s; }
+  #past svg { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  #past:hover { box-shadow: 0 0 6px 1px var(--glow, #bfe0ff); }
+  #past.on { background: #2f7de0; border-color: #2f7de0; color: #fff; box-shadow: 0 0 8px 1px #2f7de0; }
+  #past.new::after { content: ""; position: absolute; right: -4px; top: -4px; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 5px #ffc21f;
+          background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc21f 55%, #d98a00); }
+  main:not(.book) > #book, main.book > fieldset:not(#book) { display: none !important; }
+  #book { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
+  #book [hidden] { display: none; }
+  #tabs { display: flex; gap: 5px; }
+  #tabs .b { height: 23px; min-width: 0; padding: 0 11px; font-size: 11px; }
+  #tabs .b:not(#back) { opacity: .72; }
+  #tabs .b[aria-selected=true], #tabs .b[aria-selected=true]:hover:enabled { opacity: 1; box-shadow: inset 0 0 0 2px var(--hover); }
+  #back { margin-left: auto; }
+  #wipe { margin-left: auto; }
+  #find { flex: none; width: 100%; }
+  #pages h3 { padding: 1px 7px; border-bottom: 1px solid #8884; font: inherit; font-weight: bold; line-height: 20px; opacity: .75; }
+  #pages .when { min-width: 32px; text-align: right; font-size: 10px; opacity: .6; font-variant-numeric: tabular-nums; }
+  #pages li .retry { display: block; }
+  #pages li.gone .name, #pages li.gone .tag { opacity: .45; }
+  #pages li .show:disabled { opacity: .3; background: none; }
+  .empty { display: flex; height: 100%; align-items: center; justify-content: center; padding: 0 20px; text-align: center; line-height: 18px; opacity: .65; }
+  .nums { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; border-bottom: 1px solid #8884; padding: 0 4px; }
+  .nums div { padding: 7px 6px; font-size: 10px; line-height: 13px; }
+  .nums b { display: block; font: bold 18px/23px "Segoe UI", "Open Sans", sans-serif; letter-spacing: -.2px; white-space: nowrap; }
+  .nums small { font-size: 12px; }
+  .nums span, .months span { opacity: .7; }
+  .part { padding: 7px 10px 6px; min-width: 0; }
+  .part p { margin-bottom: 4px; font-weight: bold; opacity: .8; }
+  .months { display: flex; }
+  .months div { flex: 1; font-size: 10px; line-height: 13px; text-align: center; }
+  .months em { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 64px; border-bottom: 1px solid #8887; font-style: normal; }
+  .months i { width: min(22px, 100% - 5px); border-radius: 3px 3px 0 0; background: var(--hover); }
+  .halves { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #8884; }
+  .halves .part + .part { border-left: 1px solid #8884; }
+  .line { display: grid; grid-template-columns: 62px 1fr auto; gap: 6px; align-items: center; line-height: 17px; }
+  .line span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .line i { height: 7px; border-radius: 0 3px 3px 0; background: var(--hover); }
+  .line b { min-width: 24px; text-align: right; font-weight: normal; font-variant-numeric: tabular-nums; }
+  .facts { border-top: 1px solid #8884; padding: 4px 10px; line-height: 17px; }
+  .facts div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .goals { display: grid; grid-template-columns: 1fr 1fr; }
+  .goals > div { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 49px; padding: 6px 6px 6px 9px; border-bottom: 1px solid #8883; }
+  .goals > div:nth-child(odd) { border-right: 1px solid #8883; }
+  .goals section { flex: 1; min-width: 0; font-size: 10px; line-height: 13px; }
+  .goals b { display: block; font-size: 11.5px; line-height: 15px; }
+  .goals span { display: block; opacity: .75; }
+  .goals .far { display: flex; align-items: center; gap: 6px; margin-top: 2px; white-space: nowrap; }
+  .goals .far u { flex: 1; height: 5px; border-radius: 3px; overflow: hidden; background: #8885; }
+  .goals .far i { display: block; height: 100%; border-radius: 3px; background: var(--hover); }
+  .badge { width: 36px; height: 36px; flex: none; filter: drop-shadow(0 1px 2px #0006); }
+  .goals .not .badge { filter: grayscale(1); opacity: .42; }
+  .goals .not b { opacity: .75; }
+  /* what is earned is told once, above the line for messages: no button is under it */
+  #toast { position: fixed; z-index: 14; right: 14px; width: 262px; display: flex; align-items: center; gap: 10px; padding: 7px 12px; border: 1px solid var(--pop-edge); border-radius: 8px;
+          background: linear-gradient(var(--pop), var(--pop-low)); color: var(--pop-ink); box-shadow: 0 5px 20px #0008; font: 11px/14px "Segoe UI", "Open Sans", sans-serif; cursor: pointer; animation: arrive .35s ease-out; }
+  #toast[hidden] { display: none; }
+  #toast small { display: block; font-size: 10px; line-height: 13px; color: var(--pop-soft); }
+  #toast b { display: block; font-size: 13px; line-height: 17px; }
+  #toast .badge { width: 40px; height: 40px; }
+  @keyframes arrive { from { transform: translateY(14px); opacity: 0; } }
 
   /* the edges of the window, to make it bigger or smaller */
   body.full .edge { display: none; }
@@ -170,61 +324,92 @@
   /* small question box */
   #ask { position: fixed; inset: 0; z-index: 20; background: #0006; display: flex; align-items: center; justify-content: center; }
   #ask[hidden] { display: none; }
-  .dialog { width: 360px; background: #f4f4f4; color: #111; border: 1px solid #334; border-radius: 6px;
+  .dialog { width: 360px; background: var(--pop-ask); color: var(--pop-text); border: 1px solid var(--pop-frame); border-radius: 6px;
           box-shadow: 0 8px 26px #0008; padding: 14px; font: 12px Tahoma, "DejaVu Sans", sans-serif; }
   .dialog p { margin-bottom: 14px; line-height: 17px; }
   .dialog .row { justify-content: flex-end; }
 </style>
 <link rel="stylesheet" id="theme" href="themes/deck.css">
 <style>
+  #status.long { font-size: 10px; line-height: 10px; }  /* three lines in the same room, for the few that need it */
   /* after the theme, so it wins: small windows give the queue the room */
-  @media (max-width: 510px) { #quality.short { display: none; } }  /* switched off for MP3 anyway */
+  @media (max-width: 519px) {
+    .sw .long { display: none; }
+    .sw .brief { display: inline; }
+    .actions button.b { min-width: 0; padding: 0 8px; white-space: nowrap; }
+  }
   @media (max-height: 555px) {
     main { padding-top: 7px; gap: 5px; }
     fieldset { padding-top: 4px; padding-bottom: 6px; }
     #mascot { width: 50px; height: 50px; }
     #ver { margin-bottom: 3px; }
     #queue { gap: 4px; }
+    #about { padding: 8px 13px; line-height: 16px; }
   }
 </style>
 </head>
 <body>
   <div class="title">
     <span class="pywebview-drag-region" id="topbar"><img src="logo.svg" alt="" width="24" height="24" style="margin-right:6px;pointer-events:none">Magickat Downloader</span>
+    <button id="past" aria-label="History, stats and achievements" aria-expanded="false" aria-controls="book" data-tip="History, stats and achievements"><svg width="15" height="15" viewBox="0 0 15 15"><path d="M2.3 5.2A5.7 5.7 0 1 1 1.8 8M2 2v3.3h3.3M7.5 4.5v3.2l2.2 1.5"/></svg></button>
     <button class="theme-btn" id="themes">Theme &#9662;</button>
-    <button class="cap" id="min" aria-label="Minimize" title="Minimize"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M1.5 8.5h8" stroke-width="1.8"/></svg></button>
-    <button class="cap" id="full" aria-label="Full size" title="Full size">
+    <button class="cap" id="min" aria-label="Minimize" data-tip="Minimize"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M1.5 8.5h8" stroke-width="1.8"/></svg></button>
+    <button class="cap" id="full" aria-label="Full size" data-tip="Full size">
       <svg class="grow" width="11" height="11" viewBox="0 0 11 11"><path d="M1.5 1.5h8v8h-8zM1.5 3h8"/></svg>
       <svg class="back" width="11" height="11" viewBox="0 0 11 11"><path d="M1 4h6v6H1zM4 4V1h6v6H7"/></svg>
     </button>
-    <button class="cap x" id="close" aria-label="Close" title="Close">&times;</button>
+    <button class="cap x" id="close" aria-label="Close" data-tip="Close">&times;</button>
   </div>
   <div id="menu" role="menu" hidden>
     <button role="menuitemradio" data-theme="aqua">Aqua Glass</button>
-    <button role="menuitemradio" data-theme="chrome">Chrome Player</button>
-    <button role="menuitemradio" data-theme="lime">Lime Share</button>
-    <button role="menuitemradio" data-theme="bubblegum">Bubblegum Y2K</button>
-    <button role="menuitemradio" data-theme="xp">Classic XP</button>
-    <button role="menuitemradio" data-theme="plain">Plain Columns</button>
-    <button role="menuitemradio" data-theme="cone">Orange Cone</button>
-    <button role="menuitemradio" data-theme="nightamp">Night Amp</button>
     <button role="menuitemradio" data-theme="deck">Blue Glass Deck</button>
-    <button role="menuitemradio" data-theme="silverblue">Silver Blue Player</button>
+    <button role="menuitemradio" data-theme="bubblegum">Bubblegum Y2K</button>
     <button role="menuitemradio" data-theme="messenger">Buddy List</button>
+    <button role="menuitemradio" data-theme="chrome">Chrome Player</button>
+    <button role="menuitemradio" data-theme="xp">Classic XP</button>
+    <button role="menuitemradio" data-theme="cleargreen">Clear Green</button>
+    <button role="menuitemradio" data-theme="portal">Game Portal</button>
+    <button role="menuitemradio" data-theme="lime">Lime Share</button>
+    <button role="menuitemradio" data-theme="nightamp">Night Amp</button>
+    <button role="menuitemradio" data-theme="cone">Orange Cone</button>
+    <button role="menuitemradio" data-theme="plain">Plain Columns</button>
+    <button role="menuitemradio" data-theme="scene">Scene Kid</button>
+    <button role="menuitemradio" data-theme="silverblue">Silver Blue Player</button>
+    <button role="menuitemradio" data-theme="console">White Console</button>
   </div>
+  <div id="tip" role="tooltip" hidden></div>
   <main>
     <fieldset>
       <legend>Video or playlist link</legend>
-      <div class="row"><input type="text" id="url" placeholder="Paste a link here (Ctrl+V), then press Enter" autocomplete="off" spellcheck="false" autofocus></div>
+      <div class="row"><input type="text" id="url" placeholder="Paste a link here (Ctrl+V), then press Enter" autocomplete="off" spellcheck="false" autofocus>
+        <button id="cut" aria-label="Save only a part" aria-expanded="false" aria-controls="trim"><svg width="15" height="15" viewBox="0 0 15 15"><circle cx="3.6" cy="3.7" r="2.1"/><circle cx="3.6" cy="11.3" r="2.1"/><path d="M5.4 4.9 13 11.4M5.4 10.1 13 3.6"/></svg></button></div>
     </fieldset>
     <fieldset>
       <legend>Options</legend>
       <div class="row" style="margin-bottom:8px">
-        <label><input type="radio" name="kind" value="mp4" checked> MP4 video</label>
-        <label><input type="radio" name="kind" value="mp3"> MP3 audio</label>
-        <label class="sw" id="coverbox" title="Put the video's picture inside the MP3" hidden>
-          <input type="checkbox" id="cover" role="switch" checked><span></span>Save album cover</label>
-        <span style="flex:1"></span>
+        <label><input type="radio" name="kind" value="mp4" checked> Video</label>
+        <label><input type="radio" name="kind" value="mp3"> Audio</label>
+        <label class="sw" id="coverbox" data-tip="Put the video's picture inside the song" hidden>
+          <input type="checkbox" id="cover" role="switch" checked><span></span><b class="long">Save album cover</b><b class="brief">Cover</b></label>
+        <button class="help" id="help" aria-label="About the file types" data-tip="About the file types" aria-expanded="false" aria-controls="about">?</button>
+        <select id="type" aria-label="File type">
+          <option value="mp4" selected>MP4</option>
+          <option value="mkv">MKV</option>
+          <option value="original">Original</option>
+          <option value="gif">GIF</option>
+        </select>
+        <select id="sound" aria-label="File type" hidden>
+          <option value="mp3" selected>MP3</option>
+          <option value="m4a">M4A</option>
+          <option value="wav">WAV</option>
+          <option value="audio">Original</option>
+        </select>
+        <select id="rate" aria-label="MP3 quality" hidden>
+          <option value="320">320 kbps</option>
+          <option value="256">256 kbps</option>
+          <option value="192" selected>192 kbps</option>
+          <option value="128">128 kbps</option>
+        </select>
         <select id="quality" aria-label="Quality">
           <option value="best">Best available</option>
           <option value="2160">4K (2160p)</option>
@@ -242,12 +427,28 @@
         <button class="b" id="browse">Browse...</button>
       </div>
     </fieldset>
+    <fieldset id="book">
+      <legend id="bookname"></legend>
+      <div id="tabs" role="tablist">
+        <button class="b" role="tab" data-page="history">History</button>
+        <button class="b" role="tab" data-page="stats">Stats</button>
+        <button class="b" role="tab" data-page="achievements">Achievements</button>
+        <button class="b" id="back">Back</button>
+      </div>
+      <input type="text" id="find" autocomplete="off" spellcheck="false" aria-label="Search in the history">
+      <div id="pages"></div>
+      <div class="qfoot" id="bookfoot">
+        <label class="sw" id="keepbox" data-tip="Off: new downloads aren't written down anywhere, and don't count for the stats and achievements."><input type="checkbox" id="keep" role="switch"><span></span>Keep a history</label>
+        <span id="earned"></span>
+        <button class="b" id="wipe">Clear history</button>
+      </div>
+    </fieldset>
     <fieldset id="queue">
       <legend>Queue</legend>
       <ul id="list"></ul>
       <div class="qfoot">
         <span id="count"></span>
-        <button class="b" id="clear" disabled title="Removes everything that is finished. Downloads still to do stay.">Clear list</button>
+        <button class="b" id="clear" disabled data-tip="Takes everything that is saved, failed or stopped off the list. Your files stay.">Clear list</button>
         <button class="b" id="stop" disabled>Stop all</button>
       </div>
     </fieldset>
@@ -260,10 +461,17 @@
         <defs><radialGradient id="kbg" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#2c4a63"/><stop offset="1" stop-color="#0d0f22"/></radialGradient>
         <linearGradient id="kfl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2bb8b0"/><stop offset="1" stop-color="#d8fff4"/></linearGradient>
         <linearGradient id="kblue" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2f7de0"/><stop offset="1" stop-color="#7cc4ff"/></linearGradient>
-        <clipPath id="kc"><circle cx="256" cy="256" r="244"/></clipPath><clipPath id="kf"><path d="M430 252C390 236 386 196 410 166C412 188 420 196 428 198C414 154 434 122 462 100C452 136 470 154 478 178C490 214 470 248 430 252Z"/></clipPath></defs>
+        <clipPath id="kc"><circle cx="256" cy="256" r="241"/></clipPath><clipPath id="kf"><path d="M430 252C390 236 386 196 410 166C412 188 420 196 428 198C414 154 434 122 462 100C452 136 470 154 478 178C490 214 470 248 430 252Z"/></clipPath></defs>
         <circle cx="256" cy="256" r="244" fill="url(#kbg)"/>
-        <g clip-path="url(#kc)"><g transform="translate(256 270) scale(.9) translate(-260 -270)" stroke="#0b0a14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-         <g fill="none" class="floor" stroke-width="3" opacity=".55"><ellipse cx="256" cy="420" rx="190" ry="62"/><ellipse cx="256" cy="420" rx="160" ry="50" stroke-dasharray="4 14"/></g>
+        <circle cx="256" cy="256" r="246" fill="none" class="ring" stroke-width="10"/>
+        <g class="gem">
+         <path transform="translate(256 68) scale(1.1)" d="M0-32C4-10 10-4 32 0C10 4 4 10 0 32C-4 10-10 4-32 0C-10-4-4-10 0-32Z"/>
+         <path transform="translate(66 214) scale(.6)" d="M0-32C4-10 10-4 32 0C10 4 4 10 0 32C-4 10-10 4-32 0C-10-4-4-10 0-32Z"/>
+         <path transform="translate(104 408) scale(.75)" d="M0-32C4-10 10-4 32 0C10 4 4 10 0 32C-4 10-10 4-32 0C-10-4-4-10 0-32Z"/>
+        </g>
+        <g clip-path="url(#kc)"><g transform="translate(256 270) scale(.9) translate(-260 -270)" stroke-linecap="round"><g fill="none" class="floor" stroke-width="3" opacity=".55"><ellipse cx="256" cy="420" rx="190" ry="62"/><ellipse cx="256" cy="420" rx="160" ry="50" stroke-dasharray="4 14"/></g></g></g>
+        <!-- only the cat itself comes out of the circle -->
+        <g class="frame" clip-path="url(#kc)"><g class="cat"><g transform="translate(256 270) scale(.9) translate(-260 -270)" stroke="#0b0a14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
          <path class="body" d="M296 438C390 452 448 402 434 326C428 292 410 270 414 238L446 236C446 266 472 298 474 342C478 432 396 488 296 470Z"/>
          <g class="flame"><path fill="#cfdbe8" d="M430 252C390 236 386 196 410 166C412 188 420 196 428 198C414 154 434 122 462 100C452 136 470 154 478 178C490 214 470 248 430 252Z"/><path class="calm" fill="url(#kfl)" d="M430 252C390 236 386 196 410 166C412 188 420 196 428 198C414 154 434 122 462 100C452 136 470 154 478 178C490 214 470 248 430 252Z"/>
           <g class="load" clip-path="url(#kf)" stroke="none"><g class="level"><path class="wave" fill="url(#kblue)" d="M300 104q15-9 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0V270H300Z"/></g></g>
@@ -276,22 +484,27 @@
          <path class="shade" stroke="none" d="M112 312C150 352 200 366 256 366C312 366 362 352 400 312C376 358 322 381 256 381C190 381 136 358 112 312Z"/>
          <path class="ear" d="M118 80C144 96 170 120 188 142Q158 160 136 190C124 156 118 116 118 80ZM394 80C368 96 342 120 324 142Q354 160 376 190C388 156 394 116 394 80Z"/>
          <path class="gem" d="M256 148L272 184L256 220L240 184Z"/><path class="stone" d="M256 148L272 184L256 220L240 184Z"/><circle cx="256" cy="184" r="7" class="dot" stroke="none"/>
+         <g class="face">
          <path class="eye" d="M142 242L232 260C230 294 210 310 184 307C158 304 142 278 142 242ZM370 242L280 260C282 294 302 310 328 307C354 304 370 278 370 242Z"/>
          <g fill="#17121f" stroke="none"><ellipse cx="192" cy="272" rx="14" ry="24"/><ellipse cx="320" cy="272" rx="14" ry="24"/></g>
          <g fill="#fff" stroke="none"><circle cx="201" cy="265" r="8"/><circle cx="329" cy="265" r="8"/></g>
          <path fill="none" stroke-width="10" d="M134 238L236 262M378 238L276 262"/>
          <path class="nose" stroke-width="3" d="M246 310H266L256 322Z"/>
          <path fill="none" stroke="#f4f2ff" stroke-width="6" d="M214 332Q234 352 256 332Q282 360 312 322M304 320L320 323"/>
+         </g>
+         <!-- its smiles: content, laughing, sparkly eyes, a wink -->
+         <g class="face" style="display:none"><path class="lid" d="M145 288Q187 226 229 288"/><path class="lid" d="M283 288Q325 226 367 288"/><path class="lip" d="M204 326Q230 362 256 332Q282 362 308 326"/></g>
+         <g class="face" style="display:none"><path class="lid" d="M145 288Q187 226 229 288"/><path class="lid" d="M283 288Q325 226 367 288"/><path fill="#7a2348" stroke="#f4f2ff" d="M212 330Q234 344 256 332Q278 344 300 330Q296 376 256 376Q216 376 212 330Z"/><g stroke="none"><path fill="#ff8fb0" d="M230 364Q256 344 282 364Q270 373 256 373Q242 373 230 364Z"/><path fill="#fff" d="M222 338l12 3-4 11ZM290 338l-12 3 4 11Z"/></g></g>
+         <g class="face" style="display:none"><ellipse class="eye" cx="187" cy="272" rx="44" ry="42"/><g stroke="none"><ellipse cx="187" cy="274" rx="31" ry="34" fill="#17121f"/><circle cx="198" cy="259" r="12" fill="#fff"/><circle cx="176" cy="288" r="6.5" fill="#fff"/></g><ellipse class="eye" cx="325" cy="272" rx="44" ry="42"/><g stroke="none"><ellipse cx="325" cy="274" rx="31" ry="34" fill="#17121f"/><circle cx="336" cy="259" r="12" fill="#fff"/><circle cx="314" cy="288" r="6.5" fill="#fff"/></g><path fill="#7a2348" stroke="#f4f2ff" d="M212 330Q234 344 256 332Q278 344 300 330Q296 376 256 376Q216 376 212 330Z"/><g stroke="none"><path fill="#ff8fb0" d="M230 364Q256 344 282 364Q270 373 256 373Q242 373 230 364Z"/><path fill="#fff" d="M222 338l12 3-4 11ZM290 338l-12 3 4 11Z"/></g></g>
+         <g class="face" style="display:none"><path class="lid" d="M145 288Q187 226 229 288"/><path class="eye" d="M370 242L280 260C282 294 302 310 328 307C354 304 370 278 370 242Z"/><g stroke="none"><ellipse cx="320" cy="272" rx="14" ry="24" fill="#17121f"/><circle cx="329" cy="265" r="8" fill="#fff"/></g><path fill="none" stroke-width="10" d="M378 238L276 262"/><path class="lip" d="M208 330Q232 358 256 332Q284 364 312 322"/></g>
+         <g class="blush" style="display:none"><ellipse cx="146" cy="318" rx="24" ry="13"/><ellipse cx="366" cy="318" rx="24" ry="13"/><path class="nose" stroke-width="3" d="M246 310H266L256 322Z"/></g>
          <path fill="none" stroke="#f4f2ff" stroke-width="3" d="M140 306L66 290M142 324L78 334M372 306L446 290M370 324L434 334"/>
         </g>
-        </g><g class="gem">
-         <path transform="translate(256 68) scale(1.1)" d="M0-32C4-10 10-4 32 0C10 4 4 10 0 32C-4 10-10 4-32 0C-10-4-4-10 0-32Z"/>
-         <path transform="translate(66 214) scale(.6)" d="M0-32C4-10 10-4 32 0C10 4 4 10 0 32C-4 10-10 4-32 0C-10-4-4-10 0-32Z"/>
-         <path transform="translate(104 408) scale(.75)" d="M0-32C4-10 10-4 32 0C10 4 4 10 0 32C-4 10-10 4-32 0C-10-4-4-10 0-32Z"/>
-        </g>
-        <circle cx="256" cy="256" r="246" fill="none" class="ring" stroke-width="10"/>
+        <g class="hearts" fill="#ff6f9f" stroke="#0b0a14" stroke-width="2"><path transform="translate(256 200)" d="M0 12C-16 0-14-14-6-14-2-14 0-10 0-8 0-10 2-14 6-14 14-14 16 0 0 12Z"/><path transform="translate(256 200)" d="M0 12C-16 0-14-14-6-14-2-14 0-10 0-8 0-10 2-14 6-14 14-14 16 0 0 12Z"/><path transform="translate(256 200)" d="M0 12C-16 0-14-14-6-14-2-14 0-10 0-8 0-10 2-14 6-14 14-14 16 0 0 12Z"/></g>
+        </g></g>
         </svg>
-      </div><a id="ver" href="#" draggable="false" title="Open the app's page on GitHub. New versions are there."></a></div>
+      </div><a id="ver" href="#" draggable="false" data-tip="Open the app's page on GitHub. New versions are there."></a></div>
+      <button class="b" id="update" data-tip="Gets the newest version of the app and its download tools. Try this if downloads stop working.">Update</button>
       <button class="b" id="open">Open folder</button>
       <button class="b" id="go">Download</button>
     </div>
@@ -306,6 +519,33 @@
       <div class="row" id="askbuttons"></div>
     </div>
   </div>
+  <div id="trim" role="dialog" aria-labelledby="trimname" hidden>
+    <h2><b id="trimname"></b><span id="becomes"></span></h2>
+    <div class="times">
+      <label>Start <input type="text" id="from" maxlength="9" autocomplete="off" spellcheck="false"></label>
+      <label>End <input type="text" id="upto" maxlength="9" autocomplete="off" spellcheck="false"></label>
+      <span id="length"></span>
+    </div>
+    <div class="steps" id="steps"></div>
+    <p id="hint"></p>
+    <div class="foot">
+      <label class="sw" id="gifbox"><input type="checkbox" id="makegif" role="switch"><span></span>Make it a GIF</label>
+      <button id="trimno"></button>
+      <button id="trimok">OK</button>
+    </div>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <div id="about" role="note" hidden><dl id="aboutvideo">
+    <dt>MP4</dt><dd>Plays on almost any device or app. Pick this one if you're not sure.</dd>
+    <dt>MKV</dt><dd>Uses the newest formats the site has, often in a smaller file. Best opened in VLC.</dd>
+    <dt>Original</dt><dd>Like MKV, but keeps the site's own file type. On YouTube that's usually WebM, which some players and editors can't open.</dd>
+    <dt>GIF</dt><dd>A short moving picture without sound, up to 15 seconds.</dd>
+  </dl><dl id="aboutaudio" hidden>
+    <dt>MP3</dt><dd>Plays on everything. Pick this one if you're not sure. More kbps makes a bigger file, but hardly a better sound.</dd>
+    <dt>M4A</dt><dd>Smaller than MP3, and plays on phones, computers and most cars.</dd>
+    <dt>WAV</dt><dd>For editing programs. Very big files that don't sound better, and no cover.</dd>
+    <dt>Original</dt><dd>The site's own sound, never converted, so the best you can get. On YouTube that's usually Opus, best opened in VLC.</dd>
+  </dl></div>
 <script>
   const $ = id => document.getElementById(id);
   const api = () => window.pywebview.api;
@@ -314,6 +554,84 @@
     document.body.classList.add("mac");
     $("url").placeholder = "Paste a link here (Cmd+V), then press Enter";
   }
+
+  // Only writes what is new, so the window doesn't have to draw the rest again.
+  const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+
+  // ---- small menus ----
+  let menu = null, opener = null;  // the open one, and what it belongs to
+  function openMenu(which, from) {
+    closeMenu();
+    [menu, opener] = [which, from];
+    menu.hidden = false;
+    from.setAttribute("aria-expanded", true);
+  }
+  function closeMenu(back) {
+    if (!menu) return;
+    menu.hidden = true;
+    opener.setAttribute("aria-expanded", false);
+    if (back) opener.focus();
+    menu = null;
+  }
+  document.addEventListener("keydown", e => {
+    if (!menu) return;
+    const all = [...menu.children], at = all.indexOf(document.activeElement);
+    const to = { ArrowDown: at + 1, ArrowUp: at < 0 ? -1 : at - 1, Home: 0, End: -1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); all.at(to % all.length).focus(); }
+    if (e.key === "Escape" || e.key === "Tab") closeMenu(true);
+  });
+  // Puts a box just below another one, or above it if there is no room. It never leaves the window.
+  // side: 0 lines up the left edges, 1 the right edges, .5 the middles. Along something wider than the box, the box stays near x.
+  function put(box, under, side, x) {
+    box.style.left = box.style.top = 0;
+    const at = under.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, gap = 5;
+    const below = at.bottom + gap + h <= innerHeight - 4;
+    const left = at.width > w && x !== undefined ? Math.max(at.left, Math.min(x - w / 2, at.right - w)) : at.left + (at.width - w) * side;
+    box.style.left = Math.max(4, Math.min(left, innerWidth - w - 4)) + "px";
+    box.style.top = Math.max(4, below ? at.bottom + gap : at.top - gap - h) + "px";
+  }
+
+  // ---- small explanations ----
+  // Whatever has a data-tip explains itself after a moment under the mouse, or when the Tab key gets there. Switched-off buttons too.
+  const tip = { on: null, timer: 0, tab: false, x: 0 };  // x: where the mouse is, or where the Tab key went
+  function hideTip() {
+    clearTimeout(tip.timer);
+    $("tip").hidden = true;
+    if (tip.on) tip.on.removeAttribute("aria-describedby");
+  }
+  function aimTip(at) {
+    if (at === tip.on) return;
+    hideTip();
+    tip.on = at;
+    if (at) tip.timer = setTimeout(showTip, 500);
+  }
+  function showTip() {
+    clearTimeout(tip.timer);
+    if (menu || held || !tip.on.getClientRects().length || !tip.on.dataset.tip) return;
+    $("tip").textContent = tip.on.dataset.tip;
+    $("tip").hidden = false;
+    tip.on.setAttribute("aria-describedby", "tip");
+    put($("tip"), tip.on, .5, tip.x);
+    tip.timer = setTimeout(hideTip, 10000);  // long enough to read it. Then it is out of the way, like Windows' own explanations.
+  }
+  // What an open explanation says has to be true now. If its button means something else by now, it says that; if the button is gone, it goes too.
+  function freshTip() {
+    if ($("tip").hidden || $("tip").textContent === tip.on.dataset.tip && tip.on.getClientRects().length) return;
+    hideTip();
+    showTip();
+  }
+  document.addEventListener("pointerover", e => aimTip(e.target.closest("[data-tip]")));
+  document.documentElement.addEventListener("pointerleave", () => aimTip(null));
+  document.addEventListener("pointermove", e => { tip.x = e.clientX; }, { passive: true });
+  document.addEventListener("focusin", e => { if (tip.tab) { tip.x = e.target.getBoundingClientRect().left; aimTip(e.target.closest("[data-tip]")); } });
+  document.addEventListener("focusout", () => { if (tip.tab) aimTip(null); });
+  // A list that scrolls because the Tab key went to a row further down doesn't stop that row's explanation: it is still on its way.
+  for (const what of ["pointerdown", "keydown", "wheel", "scroll", "blur"])
+    addEventListener(what, e => {
+      if (what === "scroll" && $("tip").hidden) return;
+      hideTip();
+      if (e.key || what === "pointerdown") tip.tab = e.key === "Tab";
+    }, { capture: true, passive: true });
 
   // ---- themes ----
   const items = document.querySelectorAll("#menu button");
@@ -325,8 +643,250 @@
     items.forEach(b => b.setAttribute("aria-checked", b.dataset.theme === name));
   }
   showTheme("deck");
-  $("themes").onclick = e => { e.stopPropagation(); $("menu").hidden = !$("menu").hidden; };
+  $("themes").onclick = e => { e.stopPropagation(); if (menu === $("menu")) closeMenu(); else openMenu($("menu"), $("themes")); };
   items.forEach(b => b.onclick = () => { showTheme(b.dataset.theme); api().set_theme(b.dataset.theme); });
+
+  const audio = () => document.querySelector("[name=kind]:checked").value === "mp3";
+  // ---- file types ----
+  let cover = true;  // what the person wants; a WAV shows the switch as off, but doesn't change this
+  function showOptions() {
+    const sound = audio(), wav = $("sound").value === "wav", gif = $("type").value === "gif";
+    $("quality").disabled = gif;
+    $("quality").dataset.tip = gif ? "A GIF has only one size" : "";
+    $("type").hidden = $("quality").hidden = $("aboutvideo").hidden = sound;
+    $("sound").hidden = $("rate").hidden = $("coverbox").hidden = $("aboutaudio").hidden = !sound;
+    $("rate").disabled = $("sound").value !== "mp3";
+    $("rate").dataset.tip = $("rate").disabled ? "Only an MP3 has a quality to pick" : "";
+    $("cover").disabled = wav;
+    $("cover").checked = cover && !wav;
+    $("coverbox").classList.toggle("off", wav);
+    $("coverbox").dataset.tip = wav ? "A WAV file has no place for a cover" : "Put the video's picture inside the song";
+  }
+  document.querySelectorAll("[name=kind]").forEach(r => r.onchange = () => { leaveGif(); showOptions(); });
+  // The app opens with what was picked last time.
+  const BOXES = ["type", "sound", "quality", "rate"];
+  function showChoices(last) {
+    for (const box of BOXES) if (last[box]) $(box).value = last[box];
+    if ($("type").value !== "gif") lastType = $("type").value;
+    if (last.kind) document.querySelector(`[name=kind][value=${last.kind}]`).checked = true;
+  }
+  document.querySelector("main").addEventListener("change", e => {
+    if (e.target.name === "kind" || BOXES.includes(e.target.id)) keepChoices();
+  });
+  function keepChoices() {
+    const now = { kind: audio() ? "mp3" : "mp4" };
+    for (const box of BOXES) now[box] = $(box).value;
+    api().set_choices(now);
+  }
+  const TIPS = {
+    mp4: "MP4: plays almost everywhere.",
+    mkv: "MKV: the newest formats the site has. Best opened in VLC.",
+    original: "Original: keeps the file type the site uses. On YouTube that is usually WebM.",
+    mp3: "MP3: plays on everything.",
+    m4a: "M4A: smaller than MP3, and plays almost everywhere.",
+    wav: "WAV: for editing programs. Very big files, no cover.",
+    audio: "Original: the site's own sound, nothing converted. On YouTube that is usually Opus.",
+  };
+  $("type").onchange = $("sound").onchange = e => {
+    showOptions();
+    if (e.target.value === "gif") { openTrim("box"); return; }
+    if (e.target === $("type")) { lastType = e.target.value; leaveGif(); }
+    flash(TIPS[e.target.value], true);
+  };
+  function showAbout(open) {
+    $("about").hidden = !open;
+    $("help").setAttribute("aria-expanded", open);
+    if (!open) return;
+    const mark = $("help").getBoundingClientRect(), middle = mark.left + mark.width / 2, wide = $("about").offsetWidth;
+    const left = Math.max(8, Math.min(middle - wide / 2, innerWidth - wide - 8));
+    $("about").style.left = left + "px";
+    $("about").style.top = mark.bottom + 9 + "px";
+    $("about").style.setProperty("--tip", middle - left - 6 + "px");
+  }
+  $("help").onclick = () => showAbout($("about").hidden);
+  // Any click elsewhere closes it, also on things that keep their clicks to themselves.
+  document.addEventListener("pointerdown", e => { if (!e.target.closest("#about, #help")) showAbout(false); }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") showAbout(false); });
+  addEventListener("resize", () => showAbout(false));
+  $("cover").onchange = () => { cover = $("cover").checked; api().set_cover(cover); };
+
+
+  // ---- saving only a part, and GIFs ----
+  const LONGEST_GIF = 15, LATEST = 100 * 3600;  // seconds, the same as in downloader.py
+  let lastType = "mp4";  // what the format box goes back to after a GIF
+  // What the next download gets. end: null is the end of the video. set: picked for this download. forGif: only because it is a GIF.
+  let part = { start: 0, end: null, set: false, forGif: false };
+  let panel = null;      // while it is open. atEnd: the end is being changed. plain: without the GIF switch. before: GIF was only just picked.
+  const isGif = () => !audio() && $("type").value === "gif";
+  const timeText = t => (t >= 3600 ? Math.floor(t / 3600) + ":" + String(Math.floor(t / 60) % 60).padStart(2, "0") : Math.floor(t / 60)) + ":" + String(t % 60).padStart(2, "0");
+  const partText = p => timeText(p.start) + " to " + (p.end === null ? "the end" : timeText(p.end));
+  function lengthText(t) {
+    if (t === null) return "to the end";
+    if (t < 60) return t + (t === 1 ? " second" : " seconds");
+    return t < 3600 ? Math.floor(t / 60) + " min" + (t % 60 ? " " + t % 60 + " s" : "") : timeText(t);
+  }
+  // "1:05", "65" and "1.05" are all fine. null: nothing there. undefined: not a time.
+  function readTime(text) {
+    if (!text.trim()) return null;
+    if (!/^\d{1,6}([:.]\d{1,2}){0,2}$/.test(text.trim())) return undefined;
+    return Math.min(text.trim().split(/[:.]/).reduce((sum, n) => sum * 60 + Number(n), 0), LATEST - 1);
+  }
+  function showPart() {
+    $("cut").classList.toggle("on", part.set || !!panel);
+    $("cut").dataset.tip = part.set ? "Only this part: " + partText(part) : "Save only a part of the video or song";
+  }
+  function setPart(start, end, set, forGif = false) {
+    part = { start, end, set, forGif };
+    showPart();
+  }
+  // Another format was picked. A part that was only there because of the GIF goes with it.
+  function leaveGif() { if (part.forGif) setPart(0, null, false); }
+
+  // by: "box" for the format box, "cut" for the scissors. go: what comes after OK.
+  function openTrim(by, go = null) {
+    closeMenu();
+    showAbout(false);
+    const gif = isGif();
+    panel = { by, go, gif, plain: gif, atEnd: false, start: part.start, end: part.end, before: by === "box" && !go };
+    if (gif && (panel.end === null || panel.end - panel.start > LONGEST_GIF)) panel.end = panel.start + LONGEST_GIF;
+    $("trimname").textContent = gif ? "Pick the part for your GIF" : "Trim the next download";
+    $("gifbox").hidden = gif;  // the format box says it already
+    $("makegif").disabled = audio();
+    $("gifbox").classList.toggle("off", audio());
+    $("gifbox").dataset.tip = audio() ? "A song has no picture" : "";
+    $("trimno").textContent = gif ? "Cancel" : "Don't trim";
+    $("trim").hidden = false;
+    $("cut").setAttribute("aria-expanded", true);
+    placeTrim();
+    showTrim();
+    showPart();
+    $("from").focus();
+    $("from").select();
+  }
+  function placeTrim() {
+    const at = (panel.by === "box" ? $("type") : $("cut")).getBoundingClientRect(), middle = at.left + at.width / 2, wide = $("trim").offsetWidth;
+    const left = Math.max(8, Math.min(middle - wide / 2, innerWidth - wide - 8));
+    $("trim").style.left = left + "px";
+    $("trim").style.top = Math.max(4, Math.min(at.bottom + 9, innerHeight - $("trim").offsetHeight - 4)) + "px";
+    $("trim").style.setProperty("--tip", middle - left - 6 + "px");
+  }
+  function showTrim() {
+    const { start, end, atEnd, gif } = panel, box = $(gif || !audio() ? "type" : "sound"), size = $(audio() ? "rate" : "quality");
+    for (const [input, text, here] of [[$("from"), timeText(start), !atEnd], [$("upto"), end === null ? "" : timeText(end), atEnd]]) {
+      if (input.value !== text) input.value = text;
+      input.className = here ? "here" : "";
+    }
+    write($("length"), lengthText(end === null ? null : end - start));
+    write($("becomes"), panel.plain ? "" : gif ? "GIF" : box.selectedOptions[0].text + (size.disabled ? "" : " " + size.selectedOptions[0].text));
+    $("makegif").checked = gif;
+    write($("hint"), gif ? "A GIF can be 15 seconds at most." : "Leave End empty to keep the rest of the " + (audio() ? "song." : "video."));
+  }
+  // The time that was changed always wins. The other one only moves along if it has to.
+  function setTime(atEnd, time) {
+    const long = panel.end === null ? null : panel.end - panel.start;
+    if (!atEnd) {
+      panel.start = Math.min(time || 0, LATEST - 2);
+      if (panel.end !== null && (panel.gif || panel.end <= panel.start)) panel.end = panel.start + long;
+    } else if (time === null) panel.end = panel.gif ? panel.start + LONGEST_GIF : null;
+    else {
+      panel.end = Math.max(1, time);
+      if (panel.end <= panel.start) panel.start = Math.max(0, panel.end - (long || 1));
+      if (panel.gif && panel.end - panel.start > LONGEST_GIF) panel.start = panel.end - LONGEST_GIF;
+    }
+    showTrim();
+  }
+  // Takes over what was typed. False if that isn't a time.
+  function readTimes() {
+    for (const input of [$("from"), $("upto")]) {
+      const atEnd = input === $("upto"), time = readTime(input.value), now = atEnd ? panel.end : panel.start;
+      if (time === undefined) {
+        input.className = "odd";
+        write($("hint"), "Type a time like 1:05.");
+        return false;
+      }
+      if ((atEnd ? time : time || 0) !== now) setTime(atEnd, time);
+    }
+    showTrim();
+    return true;
+  }
+  function step(seconds) {
+    if (!panel || !readTimes()) return;
+    const from = panel.atEnd ? panel.end === null ? panel.start : panel.end : panel.start;
+    setTime(panel.atEnd, Math.max(0, from + seconds));
+  }
+  function pickType(value) {
+    $("type").value = value;
+    showOptions();
+    keepChoices();
+  }
+  // how: "ok" takes the part over, "no" forgets it, "back" leaves everything as it was before.
+  function closeTrim(how) {
+    if (!panel || how === "ok" && !readTimes()) return;
+    const { start, end, gif, plain, before, go, by } = panel;
+    panel = null;
+    $("trim").hidden = true;
+    $("cut").setAttribute("aria-expanded", false);
+    if (how === "ok") {
+      const set = gif || start > 0 || end !== null;
+      setPart(start, end, set, by === "box" || part.forGif);
+      if (set && !go) flash((gif ? "The next download is a GIF: " : "Only this part of the next download: ") + partText(part) + ".", true);
+    } else {
+      if (before || gif && !plain) pickType(lastType);
+      if (how === "no" && !plain) setPart(0, null, false);
+    }
+    showPart();
+    $("url").focus();
+    if (how === "ok" && go) go();
+  }
+  for (const [name, seconds] of [["1 min", 60], ["15 s", 15], ["5 s", 5], ["1 s", 1]]) {
+    const group = document.createElement("div"), pair = document.createElement("span");
+    group.append(name, pair);
+    for (const way of [1, -1]) {
+      const b = document.createElement("button");
+      b.textContent = way > 0 ? "+" : "\u2212";
+      b.setAttribute("aria-label", name + (way > 0 ? " later" : " earlier"));
+      b.onpointerdown = e => {
+        if (e.button) return;
+        step(way * seconds);
+        const again = () => { step(way * seconds); holding = setTimeout(again, 110); };
+        holding = setTimeout(again, 450);
+      };
+      b.onmousedown = e => e.preventDefault();  // the time that is being changed stays the chosen one
+      b.onclick = e => { if (!e.detail) step(way * seconds); };  // with the keyboard
+      b.onpointerleave = letUp;
+      pair.append(b);
+    }
+    $("steps").append(group);
+  }
+  let holding = 0;
+  function letUp() { clearTimeout(holding); }
+  for (const what of ["pointerup", "pointercancel", "blur"]) addEventListener(what, letUp);
+  for (const input of [$("from"), $("upto")]) {
+    input.onfocus = () => { panel.atEnd = input === $("upto"); showTrim(); };
+    input.onmouseup = () => { if (getSelection().isCollapsed) input.select(); };
+    input.onchange = () => { if (panel) readTimes(); };
+    input.onkeydown = e => {
+      if (e.key === "Enter") { e.preventDefault(); if (!e.repeat) closeTrim("ok"); }
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); step(e.key === "ArrowUp" ? 1 : -1); }
+    };
+  }
+  $("makegif").onchange = () => {
+    panel.gif = $("makegif").checked;
+    if (panel.gif && (panel.end === null || panel.end - panel.start > LONGEST_GIF)) panel.end = panel.start + LONGEST_GIF;
+    pickType(panel.gif ? "gif" : lastType);
+    showTrim();
+  };
+  $("cut").onclick = () => { if (panel) closeTrim("ok"); else openTrim("cut"); };
+  $("trimok").onclick = () => closeTrim("ok");
+  $("trimno").onclick = () => closeTrim("no");
+  // A click anywhere else means OK too: what the panel says is what you get.
+  document.addEventListener("pointerdown", e => {
+    if (!panel || e.target.closest("#trim, #cut, .edge")) return;
+    panel.go = null;
+    closeTrim(readTimes() ? "ok" : "back");
+  }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && panel) closeTrim("back"); });
+  addEventListener("resize", () => { if (panel) placeTrim(); });
 
   // ---- question box ----
   let closeAsk = null;
@@ -363,11 +923,13 @@
   let asking = false;
   async function start() {
     if (asking) return;
+    closeBook();
     const text = $("url").value;
     const links = text.split(/\s+/).filter(Boolean);
     if (!links.length) { flash("Paste a link first."); return; }
-    const kind = document.querySelector("[name=kind]:checked").value;
-    const quality = $("quality").value;
+    if (isGif() && !part.set && links.some(isLink)) { openTrim("box", start); return; }  // GIF was still picked from last time
+    const kind = $(audio() ? "sound" : "type").value;
+    const quality = $(audio() ? "rate" : "quality").value;
     let whole = false;
     if (links.some(inPlaylist)) {
       asking = true;
@@ -377,8 +939,10 @@
       if (answer === null || answer === 2) return;
       whole = answer === 1;
     }
-    const added = await api().add(links.map(l => [l, whole && inPlaylist(l)]), kind, quality, $("cover").checked);
+    const added = await api().add(links.map(l => [l, whole && inPlaylist(l)]), kind, quality, $("cover").checked, part.start, part.end || 0);
     if (added && $("url").value === text) $("url").value = "";
+    if (added && notice.tip) notice.until = 0;
+    if (added) setPart(0, null, false);
     checkLink();
     $("url").focus();
     refresh();
@@ -405,17 +969,61 @@
     }
   });
 
+  // ---- a link that is dropped on the window ----
+  // It only goes into the box, wherever it is dropped. Without this, the window would open the page itself.
+  let ours = false;  // dragging a word that was picked in the box isn't a link from outside
+  function aim(on) {
+    if (on !== $("url").classList.contains("drop")) $("url").classList.toggle("drop", on);
+  }
+  const brings = e => !ours && !asking && ["text/uri-list", "text/plain"].some(kind => e.dataTransfer.types.includes(kind));
+  document.addEventListener("dragstart", () => { ours = true; });
+  document.addEventListener("dragend", () => { ours = false; });
+  for (const what of ["dragenter", "dragover"])
+    document.addEventListener(what, e => {
+      if (ours) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = brings(e) ? "copy" : "none";
+      aim(brings(e));
+    });
+  document.addEventListener("dragleave", e => { if (!e.relatedTarget) aim(false); });
+  document.addEventListener("drop", e => {
+    if (ours) return;
+    e.preventDefault();
+    aim(false);
+    if (!brings(e)) return;
+    closeBook();
+    const list = e.dataTransfer.getData("text/uri-list").split(/[\r\n]+/).filter(line => isLink(line));
+    const links = list.length ? list : e.dataTransfer.getData("text/plain").split(/\s+/).filter(isLink);
+    if (!links.length) { flash("That isn't a link. Drag the video's link or its picture from your browser."); return; }
+    const there = $("url").value.split(/\s+/).filter(Boolean);
+    $("url").value = [...new Set([...there, ...links])].join(" ");
+    checkLink();
+    $("url").focus();
+    $("url").setSelectionRange($("url").value.length, $("url").value.length);
+    flash("Press Enter or click Download to save it.", true);
+  });
+
   // ---- showing the queue ----
   const rows = new Map();
-  let state = { items: [], notice: { id: 0, text: "" } };
+  let state = { items: [], notice: { id: 0, text: "" }, updating: false }, drawn;  // drawn: the revision that is on the page
   let selected = null, lastActive = null;
-  let notice = { id: 0, text: "", until: 0 };
+  let notice = { id: 0, text: "", until: 0 }, fading = 0;
+  let news = { text: "", until: 0 };  // stays on the status line. A notice only covers it for a moment.
 
-  function flash(text) {
-    notice = { ...notice, text, until: Date.now() + 5000 };
-    draw();
+  function flash(text, tip = false) {
+    notice = { ...notice, text, tip, until: Date.now() + (tip ? 10000 : 5000) };
+    showStatus();
   }
 
+  let played = { id: 0, at: 0 };
+  async function play(id) {
+    if (id === played.id && Date.now() - played.at < 1000) return;  // a double-click opens it once
+    played = { id, at: Date.now() };
+    await api().play_file(id);
+    refresh();
+  }
+
+  const FOLDER = '<svg width="13" height="12" viewBox="0 0 13 12"><path d="M1 10.5v-9h4l1.5 2H12v7z"/></svg>';
   function makeRow(id) {
     const li = document.createElement("li");
     for (const cls of ["name", "tag", "state"]) {
@@ -423,6 +1031,9 @@
       span.className = cls;
       li.append(span);
     }
+    const name = document.createElement("span");
+    li.firstChild.append(name);
+    name.onkeydown = e => { if (e.key === "Enter") play(id); };
     for (const [cls, symbol] of [["retry", "\u21BB"], ["show", ""], ["x", "\u00D7"]]) {
       const b = document.createElement("button");
       b.className = "icon " + cls;
@@ -431,17 +1042,27 @@
     }
     li.querySelector(".retry").onclick = async e => { e.stopPropagation(); selected = null; await api().retry(id); refresh(); };
     const show = li.querySelector(".show");
-    show.innerHTML = '<svg width="13" height="12" viewBox="0 0 13 12"><path d="M1 10.5v-9h4l1.5 2H12v7z"/></svg>';
-    show.title = "Show in folder";
+    show.innerHTML = FOLDER;
+    show.dataset.tip = "Show it in its folder";
     show.setAttribute("aria-label", "Show in folder");
     show.onclick = async e => { e.stopPropagation(); await api().show_file(id); refresh(); };
-    li.ondblclick = async e => {
-      if (e.target.closest("button") || !li.classList.contains("saved")) return;
-      await api().play_file(id); refresh();
-    };
+    li.ondblclick = e => { if (!e.target.closest("button") && li.classList.contains("saved")) play(id); };
     li.querySelector(".x").onclick = async e => { e.stopPropagation(); await api().remove(id); refresh(); };
-    li.onclick = e => { e.stopPropagation(); $("menu").hidden = true; selected = id; draw(); };
+    li.onclick = e => { e.stopPropagation(); closeMenu(); selected = id; showStatus(); };
     return li;
+  }
+
+  // A title can be a whole caption, with empty lines. Its explanation shows the beginning, so that it stays a small box.
+  function brief(title, most) {
+    const letters = [...title.replace(/\s+/g, " ").trim()];
+    return letters.length > most ? letters.slice(0, most).join("") + "\u2026" : letters.join("");
+  }
+
+  // As Windows counts: 1 MB is 1024 KB. Two digits are enough to know if it is big.
+  function sizeText(bytes) {
+    let at = 0;
+    for (bytes /= 1024; bytes >= 999.5 && at < 2; at++) bytes /= 1024;
+    return (bytes < 9.95 && at ? bytes.toFixed(1) : Math.ceil(bytes - .5) || 1) + " " + ["KB", "MB", "GB"][at];
   }
 
   function stateText(i) {
@@ -459,6 +1080,8 @@
     const failed = list.filter(i => i.state === "failed").length;
     const stopped = list.filter(i => i.state === "stopped").length;
     const now = list.find(i => i.state === "downloading" || i.state === "processing");
+    if (Date.now() < news.until)
+      return news.text + (stopped && !now ? " " + (stopped === 1 ? "1 download is" : stopped + " downloads are") + " waiting." : "");
     if (now) {
       let text = (now.state === "processing" ? "Processing " : "Downloading ") + (done + failed + 1) + " of " + (list.length - stopped);
       if (now.state === "downloading" && now.speed) text += " \u00B7 " + (now.speed / 1048576).toFixed(1) + " MB/s";
@@ -467,30 +1090,44 @@
       return text;
     }
     if (list.some(i => UNFINISHED.includes(i.state))) return "Reading link\u2026";
-    if (stopped) return "Stopped. " + done + " saved, " + (failed ? failed + " failed, " : "") + stopped + " not downloaded. Click \u21BB to download one.";
+    if (stopped) return "Stopped. " + done + " saved, " + (failed ? failed + " failed, " : "") + stopped + " not downloaded. Click Start all to go on.";
     if (failed) return done + " saved, " + failed + " failed. Click a failed one to see why.";
     if (done) return "All done: " + done + " saved." +
       (state.already ? " Suggestion: Try moving folder or add new location" : "");
     return "Ready";
   }
+  function showStatus() {
+    const text = statusText();
+    if ($("status").textContent !== text) { write($("status"), text); fitStatus(); }
+    clearTimeout(fading);  // a message goes away by itself
+    const left = Math.min(...[notice.until, news.until].filter(until => until > Date.now())) - Date.now();
+    if (left < Infinity) fading = setTimeout(showStatus, left + 20);
+  }
+
+  // The line for messages never grows. A long one gets smaller letters, and if even that is too long, all of it is in its explanation.
+  function fitStatus() {
+    const box = $("status"), full = () => box.scrollHeight > box.clientHeight + 1;
+    box.classList.remove("long");
+    if (full()) box.classList.add("long");
+    if (full()) box.dataset.tip = box.textContent; else delete box.dataset.tip;
+  }
+  $("theme").addEventListener("load", fitStatus);
 
   // ---- the progress line: [\u2588\u2588\u2588\u2588\u2592\u2591\u2591\u2591\u2591]  47% / ----
-  const bar = { mode: "rest", goal: 0, shown: 0, beat: 0, cells: 20, timer: 0 };
+  const bar = { mode: "rest", goal: 0, shown: 0, beat: 0, cells: 20 };
   function setBar(mode, goal) {
     if (mode !== "run" || goal < bar.shown) bar.shown = goal;  // only a running download glides
     bar.mode = mode;
-    atWork(mode !== "rest");
     bar.goal = goal;
-    if (mode === "rest") { clearInterval(bar.timer); bar.timer = 0; }
-    else if (!bar.timer) bar.timer = setInterval(() => { bar.beat++; paintBar(); }, 90);
-    paintBar();
+    atWork(mode !== "rest");
+    if (mode === "rest" || !clock) paintBar();  // otherwise the clock does it
   }
 
   // ---- the cat ----
   // Its gem goes through the colours of all the themes, in rainbow order, for as long as anything runs.
   // It has a clock of its own: a new file, a new link or a pause never sends it back to the first colour.
-  const GEM = { bubblegum: "#ff6fd0", cone: "#ff7a1a", messenger: "#ffa92e", nightamp: "#ffe04a", lime: "#b4f03c", xp: "#35d43f", chrome: "#62ffa0", aqua: "#5fe6ff", deck: "#2f9bff", silverblue: "#7a86ff", plain: "#e9e2ff" };
-  const gem = { clock: 0, last: 0, timer: 0, off: 0, colours: Object.values(GEM).map(c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16))) };
+  const GEM = { bubblegum: "#ff6fd0", cone: "#ff7a1a", messenger: "#ffa92e", nightamp: "#ffe04a", lime: "#b4f03c", xp: "#35d43f", chrome: "#62ffa0", aqua: "#5fe6ff", deck: "#2f9bff", silverblue: "#7a86ff", plain: "#e9e2ff", portal: "#ffb52b", cleargreen: "#b6ff3c", console: "#4fd8ff", scene: "#ff4dac" };
+  const gem = { clock: 0, last: 0, off: 0, colours: Object.values(GEM).map(c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16))) };
   function turnGem() {
     const now = performance.now();
     gem.clock += now - gem.last;
@@ -504,14 +1141,35 @@
       clearTimeout(gem.off);
       gem.off = 0;
       document.body.classList.add("busy");
-      if (!gem.timer) { gem.last = performance.now(); gem.timer = setInterval(turnGem, 80); turnGem(); }
-    } else if (gem.timer && !gem.off) {
+      runClock();
+    } else if (document.body.classList.contains("busy") && !gem.off) {
       gem.off = setTimeout(() => {  // a moment later, so a short gap between two downloads doesn't show
-        clearInterval(gem.timer);
-        gem.timer = gem.off = 0;
+        gem.off = 0;
         document.body.classList.remove("busy");
+        runClock();
       }, 1500);
     }
+  }
+
+  // ---- the clock ----
+  // One clock moves the cat, its gem and the progress line together, so the window is drawn once for all of them.
+  // 22 times a second is enough: at the cat's size nothing gets further than half a dot in between, so it looks
+  // the same as with every picture the screen can show, for a fraction of the work. A minimized window has no clock.
+  let clock = 0, beat = 0;
+  function runClock() {
+    const wanted = document.body.classList.contains("busy") && !document.hidden;
+    if (wanted === !!clock) return;
+    clearInterval(clock);
+    clock = wanted ? setInterval(tick, 45) : 0;
+    gem.last = performance.now();
+    if (wanted) turnGem();
+  }
+  function tick() {
+    for (const part of $("mascot").getAnimations({ subtree: true }))
+      if (part instanceof CSSAnimation) part.currentTime = performance.now();
+    if (beat++ % 2) return;
+    turnGem();
+    if (bar.mode !== "rest") { bar.beat++; paintBar(); }
   }
 
   function paintBar() {
@@ -530,11 +1188,11 @@
     }
     // The flame on the cat's tail shows the same; without a percentage it slowly rises and falls.
     $("mascot").style.setProperty("--load", (bar.mode === "search" ? .4 + .25 * Math.sin(bar.beat / 9) : bar.shown / 100).toFixed(3));
-    before.textContent = light.repeat(start);
-    lit.textContent = text;
-    after.textContent = light.repeat(Math.max(0, n - start - text.length));
-    tail.textContent = "] " + (bar.mode === "search" ? " --%" : String(Math.round(bar.shown)).padStart(3) + "%") +
-                       " " + (bar.mode === "rest" ? " " : "|/-\\"[bar.beat % 4]);
+    write(before, light.repeat(start));
+    write(lit, text);
+    write(after, light.repeat(Math.max(0, n - start - text.length)));
+    write(tail, "] " + (bar.mode === "search" ? " --%" : String(Math.round(bar.shown)).padStart(3) + "%") +
+                " " + (bar.mode === "rest" ? " " : "|/-\\"[bar.beat % 4]));
     if (bar.mode === "search") $("bar").removeAttribute("aria-valuenow");
     else $("bar").setAttribute("aria-valuenow", Math.round(bar.goal));
   }
@@ -549,64 +1207,522 @@
     bar.cells = Math.max(8, Math.floor(room / wide + .01) - 9);  // 9: the brackets, the number and the spinner
     paintBar();
   }
-  new ResizeObserver(fitBar).observe($("bar"));
+  new ResizeObserver(() => { fitBar(); fitStatus(); }).observe($("bar"));
+
+  function inSight(li) {
+    const row = li.getBoundingClientRect(), list = $("list").getBoundingClientRect();
+    return row.bottom > list.top && row.top < list.bottom;
+  }
+
+  let following = true;  // decided when you scroll, so that a smaller window doesn't count as scrolling away
+  $("list").addEventListener("scroll", () => { following = !rows.has(lastActive) || inSight(rows.get(lastActive)); }, { passive: true });
+
+  // ---- dragging a row to another place ----
+  const MOVABLE = ["reading", "waiting", "stopped", "failed"];  // the same as in downloader.py
+  const running = i => i.state === "downloading" || i.state === "processing";
+  let held = null;  // {id, before, from, y, on}: the row under the mouse, and the row it would now be in front of
+  // The list as it is shown: a row that is being dragged is already where it would land.
+  function inOrder(items) {
+    const row = held && held.on && items.find(i => i.id === held.id);
+    if (!row) return items;
+    const rest = items.filter(i => i !== row), at = rest.findIndex(i => i.id === held.before);
+    rest.splice(at < 0 ? rest.length : at, 0, row);
+    return rest;
+  }
+  function drag() {
+    const box = $("list"), li = rows.get(held.id), edge = box.getBoundingClientRect();
+    // Near the top or the bottom, a long list scrolls along.
+    const pull = held.y < edge.top + 14 ? -1 : held.y > edge.bottom - 14 ? 1 : 0;
+    if (pull) box.scrollTop += pull * 6;
+    const rest = state.items.filter(i => i.id !== held.id), first = rest.findLastIndex(running) + 1;
+    li.style.transform = "";
+    const next = rest.slice(first).find(i => {
+      const other = rows.get(i.id).getBoundingClientRect(), mine = li.getBoundingClientRect();
+      return held.y < (other.top + other.bottom) / 2 + (other.top > mine.top ? -1 : 1) * 2;  // a little late, so that two rows never keep changing places
+    });
+    const before = next ? next.id : null;
+    if (before !== held.before) { held.before = before; draw(); }
+    const mine = li.getBoundingClientRect(), y = Math.max(edge.top, Math.min(held.y - held.grip, edge.bottom - mine.height));
+    li.style.transform = `translateY(${Math.round(y - mine.top)}px)`;
+    clearTimeout(held.timer);
+    if (pull) held.timer = setTimeout(drag, 25);
+  }
+  async function letGo(keep) {
+    if (!held || held.gone) return;
+    held.gone = true;
+    const { id, before, on, timer } = held, li = rows.get(id);
+    clearTimeout(timer);
+    if (li) { li.classList.remove("held"); li.style.transform = ""; }
+    if (on && keep) await api().move(id, before);
+    held = null;
+    if (!on) return;
+    if (keep) await refresh();
+    draw();
+  }
+  $("list").addEventListener("pointerdown", e => {
+    const li = e.target.closest("li"), item = li && state.items.find(i => rows.get(i.id) === li);
+    if (held || e.button || !item || e.target.closest("button") || !MOVABLE.includes(item.state)) return;
+    const at = state.items.indexOf(item), after = state.items[at + 1];
+    held = { id: item.id, before: after ? after.id : null, from: e.clientY, y: e.clientY, grip: e.clientY - li.getBoundingClientRect().top, on: false };
+  });
+  document.addEventListener("pointermove", e => {
+    if (!held || held.gone) return;
+    if (!e.buttons) { letGo(true); return; }  // it was let go outside the window
+    held.y = e.clientY;
+    if (!held.on) {
+      if (Math.abs(held.y - held.from) < 5) return;  // only a click that wobbled
+      held.on = true;
+      hideTip();
+      rows.get(held.id).classList.add("held");
+      $("list").setPointerCapture(e.pointerId);  // also beside the window
+    }
+    drag();
+  });
+  document.addEventListener("pointerup", () => letGo(true));
+  document.addEventListener("pointercancel", () => letGo(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") letGo(false); });
 
   function draw() {
-    const list = state.items, box = $("list"), seen = new Set();
+    if (held && !state.items.some(i => i.id === held.id && MOVABLE.includes(i.state))) letGo(false);  // its turn came while it was dragged
+    const list = inOrder(state.items), box = $("list"), seen = new Set();
+    const several = list.filter(i => MOVABLE.includes(i.state)).length > 1;
     list.forEach((item, at) => {
       let li = rows.get(item.id);
       if (!li) rows.set(item.id, li = makeRow(item.id));
       if (box.children[at] !== li) box.insertBefore(li, box.children[at] || null);
       seen.add(item.id);
-      const active = item.state === "downloading" || item.state === "processing";
-      li.className = item.state + (active ? " active" : "") + (item.saved ? " saved" : "");
-      li.children[0].textContent = item.name;
-      li.children[0].title = item.state === "failed" ? item.error : item.name + (item.saved ? "\nDouble-click to open" : "");
-      li.querySelector(".retry").title = item.state === "stopped" ? "Download this one" : "Try again";
-      li.children[1].textContent = item.tag;
-      li.children[2].textContent = stateText(item);
-      li.querySelector(".x").title = active ? "Cancel" : "Remove";
+      const movable = several && MOVABLE.includes(item.state);
+      const news = JSON.stringify(item) + state.updating + movable;
+      if (li.shown === news) return;
+      const active = item.state === "downloading" || item.state === "processing", [name, tag, mark] = li.children;
+      const looks = item.state + (active ? " active" : "") + (item.saved ? " saved" : "");
+      if (li.className !== looks) {
+        li.className = looks + (held && held.on && held.id === item.id ? " held" : "");
+        const again = item.state === "stopped" ? "Download this one" : "Try again", away = active ? "Cancel" : "Remove";
+        for (const [cls, label] of [["retry", again], ["x", away]]) li.querySelector("." + cls).setAttribute("aria-label", label);
+        li.querySelector(".retry").dataset.tip = again;
+        li.querySelector(".x").dataset.tip = active ? "Cancel this download" : "Take it off the list" + (item.saved ? ". The file stays." : "");
+        for (const [what, value] of [["role", "button"], ["tabindex", 0]])
+          if (item.saved) name.firstChild.setAttribute(what, value); else name.firstChild.removeAttribute(what);
+      }
+      li.querySelector(".retry").disabled = state.updating;
+      write(name.firstChild, item.name);
+      li.dataset.tip = brief(item.name, item.state === "failed" ? 90 : 150) + ((item.cut ? "\nOnly this part: " + item.cut : "") + (item.state === "failed" ? "\n" + item.error : item.saved ? "\nDouble-click to open" : "")) + (movable ? "\nDrag it to change the order" : "");
+      write(tag, item.tag + (item.size ? " \u00B7 " + sizeText(item.size) : item.cut ? " \u00B7 " + item.cut.replace(" to ", "-") : ""));
+      write(mark, stateText(item));
+      li.shown = news;
     });
     for (const [id, li] of rows) if (!seen.has(id)) { li.remove(); rows.delete(id); }
 
     const now = list.find(i => i.state === "downloading" || i.state === "processing");
-    if (now && now.id !== lastActive) rows.get(now.id).scrollIntoView({ block: "nearest" });
-    lastActive = now ? now.id : null;
-
     const left = list.filter(i => UNFINISHED.includes(i.state)).length;
+    if (now && now.id !== lastActive) {
+      // The list follows the downloads, unless you have scrolled away from them to look at something else.
+      if (!held && (!rows.has(lastActive) || following)) {
+        rows.get(now.id).scrollIntoView({ block: "nearest" });
+        following = true;
+      }
+      lastActive = now.id;
+    } else if (!left) lastActive = null;
+
     const done = list.filter(i => i.state === "done").length;
     const stopped = list.some(i => i.state === "stopped");
-    $("count").textContent = list.length ? done + " of " + list.length + " done" : "";
+    write($("count"), list.length ? done + " of " + list.length + " done" : "");
     $("clear").disabled = list.length === left;
-    $("stop").disabled = !left;
+    showStop(!left && (stopped || list.some(i => i.state === "failed")), left);
+    $("go").disabled = $("update").disabled = state.updating;
     // Something is happening, but there is no percentage for it.
     const searching = !now && left > 0;
     setBar(searching ? "search" : now ? "run" : "rest", now ? now.percent : (done && !left && !stopped ? 100 : 0));
-    $("status").textContent = statusText();
-    $("ver").textContent = state.version ? "v" + state.version : "";
+    showStatus();
+    write($("ver"), state.version ? "v" + state.version : "");
+    $("ver").classList.toggle("test", !!state.test);
+    freshTip();
   }
 
-  async function refresh() {
-    state = await api().get_state();
-    if (state.notice.id !== notice.id)
-      notice = { id: state.notice.id, text: state.notice.text, until: state.notice.sticky ? Infinity : Date.now() + 5000 };
-    draw();
+  // "Stop all" becomes "Start all" when nothing runs and there is something to start.
+  let startAll = false, turned = 0;
+  function showStop(start, left) {
+    if (start !== startAll) turned = Date.now();
+    startAll = start;
+    write($("stop"), start ? "Start all" : "Stop all");
+    $("stop").disabled = start ? state.updating : !left;
+    $("stop").dataset.tip = start ? "Downloads everything that is stopped or failed." :
+      "Stops every download, but keeps the list. Start all goes on with them later.";
   }
+
+  let next = 0;
+  // Asks what is new, and again a little later: often while something runs, rarely when nobody can see it.
+  async function refresh() {
+    clearTimeout(next);
+    next = setTimeout(refresh, 15000);  // in case the answer never comes
+    try {
+      const fresh = await api().get_state(drawn);
+      if (!fresh.same && !(fresh.revision < drawn)) {
+        show(fresh);
+        drawn = fresh.revision;  // only now: if the drawing went wrong, the same comes again
+      }
+    } finally {
+      clearTimeout(next);
+      const busy = state.updating || state.items.some(i => UNFINISHED.includes(i.state));
+      next = setTimeout(refresh, document.hidden ? 10000 : busy ? 400 : 2000);
+    }
+  }
+  document.addEventListener("visibilitychange", () => { runClock(); if (!document.hidden) refresh(); });
+  function show(fresh) {
+    state = fresh;
+    const { id, text, sticky } = state.notice;
+    if (id !== notice.id) {
+      notice = { id, text, until: text && !sticky ? Date.now() + 5000 : 0 };
+      if (sticky || !text) news = { text, until: text ? Infinity : 0 };
+    }
+    // News stays until there is something else to show.
+    if (state.items.some(i => UNFINISHED.includes(i.state))) news.until = Math.min(news.until, Date.now() + 5000);
+    draw();
+    tell();
+    if (bookOpen() && state.past !== bookAt) showBook();
+  }
+
+  // ---- history, stats and achievements ----
+  const BADGES = {
+    first: ["#ffb35c", "#e0661a", '<ellipse cx="18" cy="22.5" rx="5.6" ry="4.6"/><ellipse cx="10.8" cy="17" rx="2.2" ry="2.9"/><ellipse cx="15.4" cy="12.6" rx="2.2" ry="3"/><ellipse cx="20.6" cy="12.6" rx="2.2" ry="3"/><ellipse cx="25.2" cy="17" rx="2.2" ry="2.9"/>'],
+    night: ["#8f8cff", "#3b2fb0", '<path d="M21.5 9.2a9.2 9.2 0 1 0 6 12.6A8 8 0 0 1 21.5 9.2Z"/>'],
+    snip: ["#6fb6ff", "#1f62d0", '<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12.5" cy="13" r="2.7"/><circle cx="12.5" cy="23" r="2.7"/><path d="M15 14.6 26 23.5M15 21.4 26 12.5"/></g>'],
+    gif: ["#ff8fd0", "#c92b8a", '<g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 16.5a7.8 7.8 0 0 1 14-3M25.5 19.5a7.8 7.8 0 0 1-14 3M25 9v5h-5M11 27v-5h5"/></g>'],
+    eyes: ["#5fe0b0", "#0f8f63", '<path d="M7.5 18Q18 7.5 28.5 18 18 28.5 7.5 18Z"/><ellipse cx="18" cy="18" rx="2" ry="4.8" fill="var(--c)"/>'],
+    paws: ["#ffd84a", "#e09a00", '<path d="M20 7.5 10.5 20h6L15 28.5 25.5 15.5h-6.3Z"/>'],
+    lives: ["#ff8a8a", "#c62838", '<path d="M18 27C11 21.5 8.8 18 9.6 14.3c.9-3.7 6-4.5 8.4-.6 2.4-3.9 7.5-3.1 8.4.6C27.2 18 25 21.5 18 27Z"/>'],
+    pitch: ["#7ee0ff", "#0f86b8", '<path d="M14 11.5 25 9v12.3a3.2 2.6 0 1 1-2-2.4v-5.6l-7 1.6v8.4a3.2 2.6 0 1 1-2-2.4Z"/>'],
+    themes: ["#b6f06a", "#4f9a12", '<path d="M18 7.5c4.5 5.5 7 9 7 12.3a7 7 0 0 1-14 0c0-3.3 2.5-6.8 7-12.3Z"/><path d="M18 24.5a4.5 4.5 0 0 0 4.5-4.5" stroke="var(--c)" stroke-width="1.6" fill="none" stroke-linecap="round"/>'],
+    herd: ["#d0a0ff", "#7a34c8", '<g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 12h10M10 17h10M10 22h6"/></g><path d="m20.5 18.5 7 4.2-7 4.2Z"/>'],
+    types: ["#ffc07a", "#d06a10", '<path d="m18 7.5 3.1 6.7 7.3.8-5.4 5 1.5 7.2-6.5-3.7-6.5 3.7 1.5-7.2-5.4-5 7.3-.8Z"/>'],
+    hoard: ["#e0b88a", "#8f5a24", '<path d="M9 13.5 18 9l9 4.5v10L18 28l-9-4.5Z"/><path d="M9 13.5 18 18l9-4.5M18 18v10" stroke="var(--c)" stroke-width="1.5" fill="none"/>'],
+    couch: ["#8fd0c8", "#23837a", '<path d="M11 12h14a2 2 0 0 1 2 2v3h1.5a1.5 1.5 0 0 1 1.5 1.5V25H6v-6.5A1.5 1.5 0 0 1 7.5 17H9v-3a2 2 0 0 1 2-2Z"/><path d="M10.5 17v3.5h15V17" stroke="var(--c)" stroke-width="1.5" fill="none"/>'],
+    alley: ["#8fb8ff", "#2f58b8", '<g fill="none" stroke="#fff" stroke-width="1.9"><circle cx="18" cy="18" r="9"/><ellipse cx="18" cy="18" rx="4" ry="9"/><path d="M9 18h18"/></g>'],
+    top: ["#ffe27a", "#c99200", '<path d="M8.5 13 13.5 17 18 9.5 22.5 17 27.5 13 25.5 25h-15Z"/>'],
+    secret: ["#c0c8d4", "#6a7686", '<text x="18" y="25" text-anchor="middle" font-family="Segoe UI,Open Sans,sans-serif" font-weight="bold" font-size="19">?</text>'],
+    pet: ["#ffa3c4", "#d23a78", '<path d="M12.2 19V12.7a1.5 1.5 0 0 1 3 0V11a1.5 1.5 0 0 1 3 0v.8a1.5 1.5 0 0 1 3 0v1.7a1.4 1.4 0 0 1 2.8 0V21c0 4-2.4 6.5-6 6.5-3 0-4.7-1.3-6-3.6l-2.7-4.6c-.9-1.7 1.3-2.8 2.4-1.4Z"/>'],
+  };
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const TITLES = { history: "History", stats: "Stats", achievements: "Achievements" };
+  let page = "history";          // the one that is open, or was last time
+  let bookAt = -1, turnedTo = 0;  // which state of the history is on the page, and a number for every time something is asked for it
+  let past = { rows: [], more: false }, lost = new Set();  // the rows that are shown, and the ones whose file is gone
+  const bookOpen = () => document.querySelector("main").classList.contains("book");
+
+  // make("p", "big", "text", child, ...): an element. What comes from a site only ever goes in as text.
+  function make(tag, cls, ...inside) {
+    const it = document.createElement(tag);
+    if (cls) it.className = cls;
+    it.append(...inside);
+    return it;
+  }
+  let badges = 0;
+  function badge(name) {
+    const [light, dark, sign] = BADGES[name] || BADGES.secret, n = ++badges, box = document.createElement("template");
+    box.innerHTML = `<svg class="badge" viewBox="0 0 36 36" aria-hidden="true" style="--c:${dark}"><defs><linearGradient id="ba${n}" x2="0" y2="1"><stop stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+      <linearGradient id="bs${n}" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient></defs>
+      <circle cx="18" cy="18" r="17" fill="url(#ba${n})" stroke="#fff" stroke-width="1.6"/><circle cx="18" cy="18" r="17.2" fill="none" stroke="${dark}" stroke-width=".7"/><g fill="#fff">${sign}</g>
+      <path d="M4.5 14.5a14 14 0 0 1 27 0q-13.5 5-27 0Z" fill="url(#bs${n})" opacity=".62"/></svg>`;
+    return box.content.firstChild;
+  }
+
+  function openBook(which = page) {
+    closeMenu();
+    if (panel) closeTrim("back");
+    letGo(false);
+    if (which !== page) $("pages").replaceChildren();
+    page = which;
+    document.querySelector("main").classList.add("book");
+    $("past").classList.add("on");
+    $("past").setAttribute("aria-expanded", true);
+    $("past").dataset.tip = "Back to the downloads";
+    if (page === "achievements") $("past").classList.remove("new");
+    $("bookname").textContent = TITLES[page];
+    document.querySelectorAll("#tabs [data-page]").forEach(b => b.setAttribute("aria-selected", b.dataset.page === page));
+    $("find").hidden = $("keepbox").hidden = $("wipe").hidden = page !== "history";
+    $("bookfoot").hidden = page === "stats";
+    $("earned").textContent = "";
+    $("pages").scrollTop = 0;
+    if (page === "history") $("find").focus();
+    showBook();
+  }
+  function closeBook() {
+    if (!bookOpen()) return;
+    document.querySelector("main").classList.remove("book");
+    $("past").classList.remove("on");
+    $("past").setAttribute("aria-expanded", false);
+    $("past").dataset.tip = "History, stats and achievements";
+    $("find").value = "";
+    past = { rows: [], more: false };
+    $("pages").replaceChildren();
+    $("url").focus();
+  }
+  // Asks for what the open page shows. An answer that comes too late, for a page that isn't there anymore, is dropped.
+  async function showBook() {
+    const turn = ++turnedTo, at = state.past;
+    if (page === "history") {
+      const words = $("find").value, room = Math.max(past.rows.length, 1);
+      let got = await api().get_history(words);
+      while (got.more && got.rows.length < room) {  // as far as it was scrolled already
+        const next = await api().get_history(words, got.rows.at(-1).id);
+        got = { ...next, rows: [...got.rows, ...next.rows] };
+      }
+      if (turn !== turnedTo || !bookOpen()) return;
+      past = got;
+      drawHistory();
+    } else {
+      const got = await (page === "stats" ? api().get_stats() : api().get_achievements());
+      if (turn !== turnedTo || !bookOpen()) return;
+      if (page === "stats") drawStats(got); else drawGoals(got);
+    }
+    bookAt = at;
+  }
+
+  // ---- the history ----
+  function dayName(date) {
+    const day = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), now = new Date();
+    const ago = Math.round((day(now) - day(date)) / 86400000);
+    if (ago === 0 || ago === 1) return ago ? "Yesterday" : "Today";
+    return DAYS[date.getDay()] + ", " + date.getDate() + " " + MONTHS[date.getMonth()] + (date.getFullYear() === now.getFullYear() ? "" : " " + date.getFullYear());
+  }
+  function pastRow(row) {
+    const li = make("li", "saved" + (lost.has(row.id) ? " gone" : "")), name = make("span", "", row.name), date = new Date(row.at * 1000);
+    const again = make("button", "icon retry", "\u21BB"), show = make("button", "icon show"), away = make("button", "icon x", "\u00D7");
+    const play = () => { if (!lost.has(row.id)) api().play_past(row.id).then(refresh); };
+    show.innerHTML = FOLDER;
+    for (const [b, what] of [[show, "Show it in its folder"], [again, "Download it again"], [away, "Take it out of the history. The file stays."]]) {
+      b.dataset.tip = what;
+      b.setAttribute("aria-label", what);
+    }
+    show.disabled = lost.has(row.id);
+    show.onclick = async () => { await api().show_past(row.id); refresh(); };
+    again.onclick = async () => { await api().again_past(row.id); refresh(); };
+    away.onclick = async () => { await api().remove_past(row.id); refresh(); };
+    name.tabIndex = 0;
+    name.setAttribute("role", "button");
+    name.onkeydown = e => { if (e.key === "Enter") play(); };
+    li.ondblclick = e => { if (!e.target.closest("button")) play(); };
+    li.dataset.tip = brief(row.name, 150) + "\nFrom " + row.site + (row.cut ? ", only this part: " + row.cut : "") + (lost.has(row.id) ? "\nThe file was moved, renamed or deleted" : "\nDouble-click to open");
+    li.append(make("span", "name", name), make("span", "tag", lost.has(row.id) ? "Moved or deleted" : row.tag + (row.size ? " \u00B7 " + sizeText(row.size) : "")),
+              make("span", "when", date.getHours() + ":" + String(date.getMinutes()).padStart(2, "0")), show, again, away);
+    li.row = row.id;
+    return li;
+  }
+  function drawHistory(more = null) {
+    const box = $("pages"), scrolled = box.scrollTop, all = past.all;
+    $("keep").checked = past.on;
+    $("wipe").disabled = !all;
+    $("find").placeholder = all ? "Search in " + (all === 1 ? "1 download" : all.toLocaleString("en") + " downloads") : "Nothing to search yet";
+    if (!past.rows.length) {
+      box.replaceChildren(make("div", "empty", $("find").value.trim() && all ? "Nothing found." :
+        past.on ? "Everything you download from now on shows up here." : "The history is switched off. Nothing is written down."));
+      return;
+    }
+    const list = document.createDocumentFragment(), rows = more || past.rows;
+    let day = more ? box.lastDay : "";
+    for (const row of rows) {
+      const now = dayName(new Date(row.at * 1000));
+      if (now !== day) list.append(make("h3", "", day = now));
+      list.append(pastRow(row));
+    }
+    box.lastDay = day;
+    if (more) box.append(list);
+    else {
+      box.replaceChildren(list);
+      box.scrollTop = scrolled;
+    }
+    lookForLost(rows);
+  }
+  // Whether the files are still there comes a moment later, so that a slow drive never holds up the list.
+  async function lookForLost(rows) {
+    const missing = new Set(await api().get_gone(rows.map(row => row.id)));
+    for (const row of rows) {
+      if (missing.has(row.id) === lost.has(row.id)) continue;
+      if (missing.has(row.id)) lost.add(row.id); else lost.delete(row.id);
+      for (const li of $("pages").children) if (li.row === row.id) li.replaceWith(pastRow(row));
+    }
+  }
+  let fetching = false;
+  $("pages").addEventListener("scroll", async () => {
+    const box = $("pages");
+    if (page !== "history" || !past.more || fetching || box.scrollTop + box.clientHeight < box.scrollHeight - 300) return;
+    fetching = true;
+    const turn = turnedTo;
+    try {
+      const next = await api().get_history($("find").value, past.rows.at(-1).id);
+      if (turn !== turnedTo || !bookOpen()) return;
+      past = { ...next, rows: [...past.rows, ...next.rows] };
+      if (next.rows.length) drawHistory(next.rows);
+    } finally { fetching = false; }
+  }, { passive: true });
+  let typing = 0;
+  $("find").oninput = () => {
+    clearTimeout(typing);
+    typing = setTimeout(() => { past = { rows: [], more: false }; $("pages").scrollTop = 0; showBook(); }, 120);
+  };
+  $("keep").onchange = async () => { await api().keep_past($("keep").checked); refresh(); };
+  $("wipe").onclick = async () => {
+    if (await ask("Clear the whole history? Your files stay, and so do your stats and achievements.", ["Keep it", "Clear history"]) !== 1) return;
+    await api().clear_past();
+    refresh();
+  };
+
+  // ---- the stats ----
+  const longText = t => t < 3600 ? lengthText(t) : Math.floor(t / 3600).toLocaleString("en") + " h " + Math.floor(t / 60) % 60 + " min";
+  function drawStats(s) {
+    const small = text => make("small", "", " " + text), count = n => n.toLocaleString("en"), box = make("div");
+    const [size, unit] = s.bytes ? (s.bytes < 2 ** 30 ? sizeText(s.bytes) : (s.bytes / 2 ** 30).toFixed(s.bytes < 2 ** 30 * 99.95 ? 1 : 0) + " GB").split(" ") : ["0", "MB"];
+    const hours = Math.floor(s.seconds / 3600), minutes = Math.floor(s.seconds / 60) % 60;
+    const time = hours ? [count(hours), small("h"), ...(hours < 100 ? [" " + minutes, small("min")] : [])] : [String(minutes), small("min")];
+    const nums = make("div", "nums");
+    for (const [what, ...value] of [[s.count === 1 ? "download" : "downloads", count(s.count)], ["in total", size, small(unit)], ["to watch and hear", ...time], [s.songs === 1 ? "is a song" : "of them songs", count(s.songs)]])
+      nums.append(make("div", "", make("b", "", ...value), make("span", "", what)));
+
+    const most = Math.max(1, ...s.months.map(m => m[1])), months = make("div", "months"), top = s.months.findIndex(m => m[1] === most);
+    s.months.forEach(([month, n], at) => {
+      const name = MONTHS[month.slice(5) - 1], bar = make("i"), column = make("em", "", n && (at === top || at === 11) ? count(n) : "", bar);
+      bar.style.height = n ? Math.max(2, Math.round(n / most * 48)) + "px" : 0;
+      const it = make("div", "", column, make("span", "", name[0]));
+      it.dataset.tip = name + " " + month.slice(0, 4) + ": " + (n === 1 ? "1 download" : count(n) + " downloads");
+      months.append(it);
+    });
+
+    const halves = make("div", "halves");
+    for (const [title, tally] of [["Where from", s.sites], ["Saved as", s.types]]) {
+      const half = make("div", "part", make("p", "", title)), first = Math.max(1, ...tally.map(t => t[1]));
+      for (const [name, n] of tally) {
+        const bar = make("i"), label = make("span", "", name);
+        bar.style.width = Math.max(2, n / first * 100) + "%";
+        label.dataset.tip = name;
+        half.append(make("div", "line", label, make("span", "", bar), make("b", "", count(n))));
+        bar.style.display = "block";
+      }
+      if (!tally.length) half.append(make("span", "", "Nothing yet"));
+      halves.append(half);
+    }
+    box.append(nums, make("div", "part", make("p", "", "Downloads each month"), months), halves);
+    if (s.busiest) {
+      const facts = make("div", "facts"), [year, month, day] = s.busiest[0].split("-").map(Number);
+      if (s.longest) facts.append(make("div", "", make("b", "", "Longest: "), s.longest[0] + ", " + longText(s.longest[1])));
+      facts.append(make("div", "", make("b", "", "Busiest day: "), day + " " + MONTHS[month - 1] + " " + year + ", " + (s.busiest[1] === 1 ? "1 download" : count(s.busiest[1]) + " downloads")));
+      if (s.longest) facts.firstChild.dataset.tip = brief(s.longest[0], 150) + "\n" + longText(s.longest[1]);
+      box.append(facts);
+    }
+    $("pages").replaceChildren(...box.children);
+  }
+
+  // ---- the achievements ----
+  function drawGoals(goals) {
+    const box = make("div", "goals"), scrolled = $("pages").scrollTop;
+    for (const goal of goals) {
+      const words = make("section", "", make("b", "", goal.name), make("span", "", goal.text));
+      if (goal.goal && !goal.earned) {
+        const bar = make("i");
+        bar.style.width = goal.now / goal.goal * 100 + "%";
+        words.append(make("div", "far", make("u", "", bar), goal.now.toLocaleString("en") + " of " + goal.goal.toLocaleString("en")));
+      }
+      box.append(make("div", goal.earned ? "" : "not", badge(goal.id), words));
+    }
+    $("pages").replaceChildren(box);
+    $("pages").scrollTop = scrolled;
+    $("earned").textContent = goals.filter(goal => goal.earned).length + " of " + goals.length + " earned";
+  }
+  // Each one is told once, one after the other, and only while somebody can see it.
+  let told = 0, telling = 0;
+  function tell() {
+    if (telling || document.hidden) return;
+    const next = (state.earned || []).find(goal => goal.number > told);
+    $("toast").hidden = !next;
+    if (!next) return;
+    told = next.number;
+    if (!bookOpen() || page !== "achievements") $("past").classList.add("new");
+    $("toast").replaceChildren(badge(next.id), make("div", "", make("small", "", "Achievement"), make("b", "", next.name), next.text));
+    const line = $("bar").getBoundingClientRect(), go = $("go").getBoundingClientRect(), high = $("toast").offsetHeight;
+    $("toast").style.top = Math.min(line.top - 2, go.top > line.top ? go.top - high - 2 : Infinity) + "px";
+    telling = setTimeout(() => { telling = 0; tell(); }, 5000);
+  }
+  $("toast").onclick = () => { clearTimeout(telling); telling = 0; openBook("achievements"); tell(); };
+  document.addEventListener("visibilitychange", tell);
+
+  $("past").onclick = () => { if (bookOpen()) closeBook(); else openBook(); };
+  $("back").onclick = closeBook;
+  document.querySelectorAll("#tabs [data-page]").forEach(b => b.onclick = () => openBook(b.dataset.page));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !closeAsk && !menu) closeBook(); }, true);
+  // A link that is pasted here is meant for the downloads.
+  document.addEventListener("paste", e => {
+    const text = e.clipboardData.getData("text").trim();
+    if (!bookOpen() || closeAsk || !text.split(/\s+/).some(isLink)) return;
+    e.preventDefault();
+    closeBook();
+    $("url").value = text.replace(/\s+/g, " ");
+    checkLink();
+  });
+
+  // ---- petting the cat ----
+  // Every tenth time it smiles for a moment, never twice the same way in a row.
+  const FACES = document.querySelectorAll("#mascot .face"), PETS = 10, SMILE = 4000;
+  let pets = 0, smiled = 0;
+  function face(n) {
+    FACES.forEach((one, at) => { one.style.display = at === n ? "" : "none"; });
+    document.querySelector("#mascot .blush").style.display = n ? "" : "none";
+    $("mascot").classList.toggle("happy", n > 0);
+  }
+  function comeOut() {  // about twice as big, at every size of the window
+    $("mascot").style.setProperty("--zoom", (160 / $("mascot").querySelector("svg").clientWidth).toFixed(2));
+    $("mascot").classList.add("out");
+  }
+  function smile() {
+    pets = 0;
+    const others = [1, 2, 3, 4].filter(n => n !== smiled);
+    smiled = others[Math.floor(Math.random() * others.length)];
+    comeOut();
+    face(smiled);
+    setTimeout(() => {
+      face(0);
+      setTimeout(() => $("mascot").classList.remove("out"), 450);  // once it is back inside
+    }, SMILE);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll("#mascot .hearts path").forEach((heart, at) => {
+      const [x, y, size] = [[104, 190, 2], [408, 170, 2.4], [262, 110, 1.7]][at], step = (up, side, scale) => `translate(${x + side}px, ${y - up}px) scale(${size * scale})`;
+      heart.animate([{ transform: step(0, 0, .4), opacity: 0 }, { transform: step(20, 9, 1), opacity: 1, offset: .2 }, { transform: step(60, -9, 1), opacity: 1, offset: .65 }, { transform: step(90, 4, 1), opacity: 0 }],
+                    { duration: 1700, delay: 250 + at * 280, iterations: 2, easing: "linear" });
+    });
+  }
+  $("mascot").onclick = async () => {
+    if ($("mascot").classList.contains("out")) return;
+    document.querySelector("#mascot svg").animate([{}, { transform: "scale(1.06, .93)" }, { transform: "scale(.97, 1.04)" }, {}], { duration: 380, easing: "ease-out" });
+    const tenth = ++pets === PETS;
+    if (tenth) smile();
+    if (await api().pet() && !tenth) smile();  // the achievement also counts the times from before the app was closed
+    refresh();
+  };
 
   // ---- buttons ----
   document.addEventListener("click", e => {
-    $("menu").hidden = true;
-    if (!e.target.closest("#list")) selected = null;
+    closeMenu();
+    if (selected && !e.target.closest("#list")) { selected = null; showStatus(); }
   });
   $("clear").onclick = async () => { await api().clear_list(); refresh(); };
-  $("stop").onclick = async () => { await api().stop_all(); refresh(); };
-  $("browse").onclick = async () => { $("folder").value = await api().choose_folder(); };
-  $("open").onclick = () => api().open_folder();
+  $("stop").onclick = async () => {
+    if (Date.now() - turned < 700) return;  // it has only just changed, so this click was meant for the other one
+    await (startAll ? api().start_all() : api().stop_all());
+    refresh();
+  };
+  function showFolder(folder) {
+    $("folder").value = folder;
+    $("folder").dataset.tip = folder;  // a long one doesn't fit in the box
+  }
+  $("browse").onclick = async () => { showFolder(await api().choose_folder()); refresh(); };
+  $("open").onclick = async () => { await api().open_folder(); refresh(); };
+  $("update").onclick = async () => { await api().update(); refresh(); };
   $("ver").onclick = e => { e.preventDefault(); api().open_page(); };
   $("min").onclick = () => api().minimize();
   $("close").onclick = async () => {
     if (state.items.some(i => UNFINISHED.includes(i.state)) &&
-        await ask("Downloads are still running. Close anyway?", ["Keep downloading", "Close anyway"]) !== 1) return;
+        await ask("Downloads are still running. " + (state.kept && await api().keep_list() ? "What isn't finished will be waiting in the list next time. " : "") + "Close anyway?",
+                  ["Keep downloading", "Close anyway"]) !== 1) return;
     api().close();
   };
   // ---- window size ----
@@ -624,8 +1740,8 @@
     await new Promise(done => setTimeout(done, 60));  // lets go of a drag the click may have started
     try { full = await api().switch_full(); } finally {
       showFull();
-      $("full").title = full ? "Back to the size before" : "Full size";
-      $("full").setAttribute("aria-label", $("full").title);
+      $("full").dataset.tip = full ? "Back to the size before" : "Full size";
+      $("full").setAttribute("aria-label", $("full").dataset.tip);
       switching = false;
     }
   }
@@ -638,26 +1754,19 @@
     api().start_resize(edge.dataset.edge);
   });
   addEventListener("resize", () => {
-    $("menu").hidden = true;
+    closeMenu();
     clearTimeout(settle);  // remember the size once it stops changing, and only if the person chose it
     if (grabbed && !full && !space && !switching) settle = setTimeout(() => api().remember_size(innerWidth, innerHeight), 400);
   });
 
-  // MP3 has no quality to pick, so the box shrinks and makes room for the cover switch.
-  document.querySelectorAll("[name=kind]").forEach(r => r.onchange = () => {
-    const mp3 = r.value === "mp3";
-    $("quality").disabled = mp3;
-    $("quality").classList.toggle("short", mp3);
-    $("coverbox").hidden = !mp3;
-  });
-  $("cover").onchange = () => api().set_cover($("cover").checked);
-
   window.addEventListener("pywebviewready", async () => {
     showTheme(await api().get_theme());
-    $("cover").checked = await api().get_cover();
-    $("folder").value = await api().get_folder();
-    const poll = async () => { try { await refresh(); } finally { setTimeout(poll, 400); } };
-    poll();
+    cover = await api().get_cover();
+    showChoices(await api().get_choices());
+    showOptions();
+    showPart();
+    showFolder(await api().get_folder());
+    refresh();
   });
 </script>
 </body>

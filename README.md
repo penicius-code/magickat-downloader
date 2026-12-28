@@ -4,7 +4,7 @@
 
 # Magickat Downloader for Mac
 
-A small Mac app that saves videos as MP4 or MP3. Paste a link, press Enter, done. It has a download queue, playlists, album covers and a pile of early-2000s themes.
+A small Mac app that saves videos as MP4 or MKV, or just the sound as MP3, M4A or WAV. Paste a link, press Enter, done. It can save just a part of a video, or turn a few seconds into a GIF. It has a history with a few achievements, a download queue, playlists, album covers and a pile of early-2000s themes.
 
 This is a Mac-only fork of [Magickat Downloader by FiZi117](https://github.com/FiZi117/magickat-downloader), who made the app, its look and the cat. **On Windows? Use the original.** Please report Mac problems here and not there.
 
@@ -14,7 +14,7 @@ Only download videos you made yourself or have permission to save. YouTube's ter
 
 ## Install or update
 
-You need macOS 12 or newer and an internet connection. Both ways do the same, and both also update the app if you already have it. Close the app first. Your settings and downloads are kept.
+You need macOS 12 or newer and an internet connection. Both ways do the same, and both also update the app if you already have it. Close the app first. Your settings, history and downloads are kept.
 
 **With Terminal.** Paste this and press Enter:
 
@@ -44,7 +44,7 @@ Close the app. In Finder, choose **Go > Go to Folder**, paste `~/Library/Applica
 
 ## Releasing a new version
 
-1. Change the files and add an entry for the new version at the top of `Docs/Patch notes.txt`. The first two numbers are those of the original version, and a third one is for changes that are only in this fork: 2.11, 2.11.1, 2.11.2, 2.12.
+1. Change the files and add an entry for the new version at the top of `Docs/Patch notes.txt`. The first two numbers are those of the original version, and a third one is for changes that are only in this fork: 1.0, 1.0.1, 1.0.2, 1.1. (`release.py` also writes a second number that is 2 higher, only for comparing, because the test versions before 1.0 went up to 2.11.)
 2. Run `python3 tests/run.py`. It needs FFmpeg and Chrome, and must end with "ALL GOOD". Leave the Mac alone while `mac_window` runs.
-3. Run `python3 release.py 2.12` with the new version number. It checks the files and writes `manifest.json`.
+3. Run `python3 release.py 1.1` with the new version number. It checks the files and writes `manifest.json`.
 4. Commit and push to `main`.

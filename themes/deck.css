@@ -9,10 +9,12 @@ input[type=text],select{background:#0a1426;color:#fff;border-color:#4a6ca5;borde
 button.b{border-radius:14px;height:28px;color:#fff;border-color:#6d8fc8;background:linear-gradient(#6f8ab8,#2a4270 50%,#132748 52%,#23508c)}
 #go{background:radial-gradient(ellipse at 50% 100%,#8fe0ff,#1c78e0 55%,#0b3c84);min-width:110px;box-shadow:0 0 10px #39a0ff}
 .bar{--lit:#8fdcff;--glow:#1f9bff;--unlit:#2c4a78;background:#050b18;border-color:#4a6ca5;border-radius:4px}
-#list{background:#0a1426;color:#e8f0ff;border-color:#4a6ca5;border-radius:4px;--ok:#8df0a0;--bad:#ff9a8a}
-#list li.active{background:#1f9bff38}
-#list{scrollbar-color:#4a6ca5 #0a1426}
+:is(#list,#pages){background:#0a1426;color:#e8f0ff;border-color:#4a6ca5;border-radius:4px;--ok:#8df0a0;--bad:#ff9a8a}
+:is(#list,#pages) li.active{background:#1f9bff38}
+:is(#list,#pages){scrollbar-color:#4a6ca5 #0a1426}
 .sw{--on:#1f8fef}
 #ver{--ver:#a3a9b4}
 .title{--glow:#39a0ff;--glow-x:#ff5a3c}
 body{--hover:#39a0ff}
+/* what opens on top of the window is dark too */
+body{--pop:#12203a;--pop-ink:#e8f0fc;--pop-text:#e8f0fc;--pop-soft:#a3b6d3;--pop-edge:#4a6ca5;--pop-rim:#4a6ca5;--pop-frame:#4a6ca5;--pop-ask:#12203a;--pop-line:#4a6ca5;--pop-rule:#2a3c5e;--pop-box:#0a1426;--pop-key:#1d3054;--pop-over:#294471;--pop-down:#365891;--pop-low:#0c172b;--pop-main:#2f7de0;--pop-pick:#2a68bd;--pop-on:#fff}

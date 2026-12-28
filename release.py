@@ -1,6 +1,6 @@
 """Prepares a new version for GitHub.
 
-  python3 release.py 2.12     makes this folder version 2.12
+  python3 release.py 1.1      makes this folder version 1.1
   python3 release.py          makes the list again without changing the version
   python3 release.py --check  only looks whether the list still fits the files
 
@@ -18,8 +18,8 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / "manifest.json"
 APP_FILES = ("*.py", "*.html", "*.svg", "*.icns", "*.command", "requirements.txt", "themes/*.css", "Docs/*.txt")
-NOT_APP = {"release.py", "README.md", ".gitignore", ".gitattributes", "manifest.json", "settings.json"}
-NEEDED = ("app.py", "downloader.py", "mac.py", "window.py", "ui.html", "logo.icns", "requirements.txt",
+NOT_APP = {"release.py", "README.md", ".gitignore", ".gitattributes", "manifest.json", "settings.json", "queue.json", "history.json"}
+NEEDED = ("app.py", "downloader.py", "history.py", "mac.py", "recovery.py", "window.py", "ui.html", "logo.icns", "requirements.txt",
           "setup.command", "uninstall.command")
 PLAIN = r"[A-Za-z0-9_]([A-Za-z0-9 ._()-]*[A-Za-z0-9_()-])?"  # setup.command skips any other file name
 PRIVATE = re.compile(rb"(?i)[a-z]:[\\/]+users[\\/]+\w|/home/\w|/Users/\w|gh[pousr]_\w{20}|github_pat_\w"
@@ -32,9 +32,17 @@ UNFINISHED = re.compile(rb"(?m)^(<<<<<<<|>>>>>>>) ")  # what git leaves behind i
 def number(version):
     """"2.10" as something that can be compared, so that it is newer than "2.9"."""
     if not re.fullmatch(r"\d{1,4}(\.\d{1,4}){1,3}", version):
-        sys.exit("Give a version, like: python3 release.py 2.12")
+        sys.exit("Give a version, like: python3 release.py 1.1")
     parts = [int(part) for part in version.split(".")]
     return parts + [0] * (4 - len(parts))
+
+
+def compared(version):
+    """The number setup.command compares: 1.0 is 3.0 there. The test versions of the original went up to 2.11 before
+    it started again at 1.0, and an installed 2.11.1 would otherwise count as newer than 1.0."""
+    number(version)
+    first, rest = version.split(".", 1)
+    return f"{int(first) + 2}.{rest}"
 
 
 def app_files():
@@ -87,9 +95,10 @@ def main(version, only_check):
         old = {"version": "", "files": {}}
     except ValueError:
         sys.exit("manifest.json can't be read. After a merge, take either one whole: git checkout --theirs manifest.json")
-    version = version or old["version"]
-    if number(version) < number(old["version"] or "0.0"):
-        sys.exit(f"{version} is older than {old['version']}. setup.command never goes back to an older version.")
+    shown = old.get("shown", old["version"])
+    version = version or shown
+    if number(compared(version)) < number(old["version"] or "0.0"):
+        sys.exit(f"{version} is older than {shown}. setup.command never goes back to an older version.")
     files = app_files()
     wrong = list(problems(files, version))
     if wrong:
@@ -101,7 +110,7 @@ def main(version, only_check):
         entries[name] = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
     if only_check:
         sys.exit(None if entries == before else "The files changed. Run: python3 release.py")
-    MANIFEST.write_bytes((json.dumps({"version": version, "files": entries}, indent=1) + "\n").encode())
+    MANIFEST.write_bytes((json.dumps({"version": compared(version), "shown": version, "files": entries}, indent=1) + "\n").encode())
 
     print(f"Version {version}, {len(files)} files.")
     for title, names in (("New", files.keys() - before.keys()), ("Removed", before.keys() - files.keys()),

@@ -9,11 +9,18 @@ input[type=radio]{accent-color:#ff4fc3}
 button.b{border-radius:14px;height:27px;border:2px solid #fff;color:#3b1466;font-weight:bold;background:linear-gradient(#fff,#e7d6ff 45%,#b9a0f0 55%,#e3f7ff)}
 #go{min-width:110px;color:#fff;text-shadow:0 1px #8a1466;background:linear-gradient(#ffc4ee,#ff4fc3 50%,#e11d9f 52%,#ff77d2)}
 .bar{--lit:#ff8fdc;--glow:#ff4fc3;--unlit:#5c3a94;background:#160833;border:2px solid #fff;border-radius:9px;height:24px}
-#list{background:#1d0d42;color:#fff;border:2px solid #7ff6ff;border-radius:10px;--ok:#9dffb0;--bad:#ff9db0}
-#list li.active{background:#ff4fc340}
+:is(#list,#pages){background:#1d0d42;color:#fff;border:2px solid #7ff6ff;border-radius:10px;--ok:#9dffb0;--bad:#ff9db0}
+:is(#list,#pages) li.active{background:#ff4fc340}
 #status{background:#3b1a72;border-radius:8px;padding:3px 9px}
-#list{scrollbar-color:#ff4fc3 #1d0d42}
+:is(#list,#pages){scrollbar-color:#ff4fc3 #1d0d42}
 .sw{--on:#ff4fc3}
+#rate{font-size:11px}
 #ver{--ver:#c4c1d2;text-shadow:0 0 2px #431a70,0 0 3px #431a70,0 0 4px #431a70}
 .title{--glow:#fff;--glow-x:#fff}.cap.x:hover{background:linear-gradient(#ffc9d6,#ff2f6d)}
 body{--hover:#ff6fd0}
+/* the options are wider here, so the cover switch gets its short name sooner */
+@media (max-width:550px){.sw .long{display:none}.sw .brief{display:inline}}
+/* and in a narrow window "Download" leaves the other buttons their room */
+@media (max-width:519px){#go{min-width:80px}}
+/* what opens on top of the window is dark too */
+body{--pop:#2a1458;--pop-ink:#fbeeff;--pop-text:#fbeeff;--pop-soft:#cdb6ec;--pop-edge:#ff9fe0;--pop-rim:#ff9fe0;--pop-frame:#ff9fe0;--pop-ask:#2a1458;--pop-line:#8f6fd0;--pop-rule:#4a2f85;--pop-box:#1a0a3c;--pop-key:#402377;--pop-over:#563197;--pop-down:#6d42b8;--pop-low:#1d0d42;--pop-main:#d62f9b;--pop-pick:#d62f9b;--pop-on:#fff}

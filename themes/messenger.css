@@ -14,8 +14,8 @@ button.b:hover:enabled{border-color:#e89a20}
 .bar{--lit:#9be07a;--glow:#52b82e;--unlit:#3a5a84;background:#0d2347;border-color:#6d93c8}
 #status{background:#fffbe0;border:1px solid #e3d48a;border-radius:4px;padding:5px 8px;color:#4a3d00}
 #mascot{box-sizing:border-box;border:3px solid #6fc24a;border-radius:9px;background:linear-gradient(#fff,#cfe4ff);padding:2px;box-shadow:0 0 0 1px #2f7a1c,0 2px 5px #0004}
-#list{border-color:#9dbbe4;border-radius:3px}
-#list li.active{background:#dcebff}
+:is(#list,#pages){border-color:#9dbbe4;border-radius:3px}
+:is(#list,#pages) li.active{background:#dcebff}
 .sw{--on:#3f8f3f}
 .title{--glow:#ffb340}
 body{--hover:#ffb340}

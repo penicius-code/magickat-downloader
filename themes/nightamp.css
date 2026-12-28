@@ -9,11 +9,13 @@ input[type=text],select{background:#000;color:#00e000;border:1px solid #444466;f
 input[type=radio]{accent-color:#00c000}
 button.b{border-radius:0;border-width:2px;border-color:#b8b8d0 #111 #111 #b8b8d0;background:linear-gradient(#77779a,#45455f);color:#fff;text-transform:uppercase;font-size:10px;font-weight:bold}
 .bar{--lit:#00e000;--glow:#0b0;--unlit:#1f4a1f;background:#000;border-color:#555578;border-radius:0}
-#status{background:#000;color:#00e000;font-family:"DejaVu Sans Mono",Consolas,monospace;padding:5px 8px}
-#list{background:#000;color:#00e000;border:0;font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:10px;--ok:#a6ffa6;--bad:#ff6a4a}
-#list li.active{background:#18186e;color:#fff}
-#list{scrollbar-color:#3b3b8c #000}
+#status{background:#000;color:#00e000;font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:11px;padding:5px 8px}
+:is(#list,#pages){background:#000;color:#00e000;border:0;font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:10px;--ok:#a6ffa6;--bad:#ff6a4a}
+:is(#list,#pages) li.active{background:#18186e;color:#fff}
+:is(#list,#pages){scrollbar-color:#3b3b8c #000}
 .sw{--on:#0a7a14}
 #ver{--ver:#a3a9b4}
 .title{--glow:#e0c060;--glow-x:#ff6a4a}.cap.x:hover{background:linear-gradient(#e08a78,#8a2a1a)}
 body{--hover:#e0c060}
+/* what opens on top of the window is dark too */
+body{--pop:#1d1d2e;--pop-ink:#ececf6;--pop-text:#ececf6;--pop-soft:#adadc6;--pop-edge:#6d6d90;--pop-rim:#6d6d90;--pop-frame:#6d6d90;--pop-ask:#1d1d2e;--pop-line:#5c5c80;--pop-rule:#37374f;--pop-box:#000;--pop-key:#2e2e47;--pop-over:#41415f;--pop-down:#56567c;--pop-low:#12121c;--pop-main:#d3b455;--pop-pick:#d3b455;--pop-on:#14141f}

@@ -10,7 +10,7 @@ input[type=text],select{border-radius:11px;border-color:#6bb8dc;padding:0 9px;bo
 button.b{border-radius:13px;height:26px;border-color:#2b86b8;color:#043d5c;background:linear-gradient(#fff,#d4f1ff 48%,#9bdcfb 52%,#d9f6ff)}
 #go{color:#fff;font-weight:bold;min-width:110px;border-color:#2f7d12;text-shadow:0 -1px #1d5c08;background:linear-gradient(#d4ffb0,#7ddc3c 48%,#4cb816 52%,#9be85a)}
 .bar{--lit:#7fe8ff;--glow:#29b6f0;--unlit:#2b5f78;background:#04222f;border-color:#fff;border-radius:7px}
-#list{background:#ffffffc8;border-color:#9bd0ea;border-radius:8px}
+:is(#list,#pages){background:#ffffffc8;border-color:#9bd0ea;border-radius:8px}
 .sw{--on:#2f9fd8}
 @media (max-height:555px){main:after{display:none}}
 .title{--glow:#1ea4e8;--glow-x:#ff5a45}

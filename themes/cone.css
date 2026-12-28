@@ -9,8 +9,8 @@ input[type=radio]{accent-color:#ff8800}
 button.b{border-color:#bbb;background:linear-gradient(#fff,#e8e8e8);height:28px}
 #go{background:linear-gradient(#ffb04d,#ff8800);border-color:#c96a0c;color:#fff;font-weight:bold;min-width:100px}
 .bar{--lit:#ffa033;--glow:#ff8800;--unlit:#66461f;background:#1c1610;border-color:#3a2c1a}
-#list{border-color:#ccc}
-#list li.active{background:#ffe6c7}
+:is(#list,#pages){border-color:#ccc}
+:is(#list,#pages) li.active{background:#ffe6c7}
 .sw{--on:#f08000}
 .title{--glow:#0000;--glow-x:#0000}.cap:hover{filter:none;background:#ffe3c2;border-color:#ff8800;color:#8a4200}.cap.x:hover{background:#e0402a;border-color:#b02a18;color:#fff}.theme-btn:hover{background:#ffe3c2;border-color:#ff8800}
 body{--hover:#ff8800}button.b:hover:enabled{border-color:#ff8800}

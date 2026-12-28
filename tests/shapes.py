@@ -18,6 +18,7 @@ PAGES = {
   "https://x.test/empty": {"_type": "playlist", "title": "Empty", "entries": []},
 }
 class Fake:
+    cookiejar = []
     def __init__(self, opts): self.opts = opts
     def __enter__(self): return self
     def __exit__(self, *a): pass
@@ -38,11 +39,12 @@ def read(url, whole=False):
     return q._items
 
 ok = []
+MIX = "Mix %TEMP% best mp4" if os.path.expandvars("%TEMP%") == "%TEMP%" else "Mix TEMP best mp4"  # Windows would swap it for a real folder
 def check(label, got, want): ok.append(got == want); print('PASS' if ok[-1] else 'FAIL', label, '' if ok[-1] else got)
 r = read("https://www.youtube.com/watch?v=id1&list=PL"); check("video inside playlist", [(i.name, i.state) for i in r], [("The one video", "waiting")])
-r = read("https://www.youtube.com/playlist?list=PL"); check("playlist", [(i.prefix + i.name, i.folder) for i in r], [(f"0{n} - Video {n}", "/out/Mix %TEMP% best mp4") for n in (1, 2, 3)])
+r = read("https://www.youtube.com/playlist?list=PL"); check("playlist", [(i.prefix + i.name, i.folder) for i in r], [(f"0{n} - Video {n}", os.path.join("/out", MIX)) for n in (1, 2, 3)])
 r = read("https://www.youtube.com/@channel"); check("channel with tabs", [i.name for i in r], ["Video 1", "Video 2", "Video 3"])
-r = read("https://www.youtube.com/@tabs"); check("playlist inside a playlist", [(i.prefix + i.name, i.folder) for i in r], [("01 - Video 7", "/out/Tabs mp4/Sub"), ("02 - Video 8", "/out/Tabs mp4/Sub")])
+r = read("https://www.youtube.com/@tabs"); check("playlist inside a playlist", [(i.prefix + i.name, i.folder) for i in r], [(f"0{n} - Video {n + 6}", os.path.join("/out", "Tabs mp4", "Sub")) for n in (1, 2)])
 r = read("https://x.test/paged"); check("long list in pages", (len(r), r[-1].prefix + r[-1].name), (30, "30 - Video 29"))
 r = read("https://x.test/huge"); check("endless list stops at 500", (len(r), r[0].prefix, r[-1].prefix, "first 500" in q._notice["text"]), (500, "001 - ", "500 - ", True))
 check("empty playlist", read("https://x.test/empty"), "error: That playlist is empty.")

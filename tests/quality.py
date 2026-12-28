@@ -50,4 +50,24 @@ trailer = [formats[0], v('t720',536,'avc1',note='720p',w=1280), v('t1080',804,'a
            v('t1440',1072,'vp9',note='1440p',w=2560), v('t2160',1608,'vp9',note='2160p',w=3840)]
 for quality, expect in (('1080','t1080+140'), ('1440','t1440+140'), ('720','t720+140'), ('best','t2160+140'), ('144','t720+140')):
     got = pick(quality, trailer); check(f'trailer {quality}: {expect}', got[0]==expect, got)
+# the other types on the same YouTube-like list: which streams, and which container do they end up in?
+def pick_type(kind, quality, fmts=formats):
+    """The app's own options, taken from a real queue that stops just before it would download."""
+    seen = {}
+    class Stop(yt_dlp.YoutubeDL):
+        def process_info(self, info): seen.update(id=info['format_id'], ext=info['ext']); raise ValueError('enough')
+        def extract_info(self, url, **k): return dict(id='x', title='t', extractor='t', extractor_key='T', webpage_url='https://x', formats=[dict(f) for f in fmts])
+        def download(self, urls): self.process_ie_result(self.extract_info(urls[0]), download=True)
+    usual, yt_dlp.YoutubeDL = yt_dlp.YoutubeDL, Stop
+    try: run(quality, 'https://x/' + kind + quality, kind)
+    finally: yt_dlp.YoutubeDL = usual
+    return seen.get('id'), seen.get('ext')
+for kind, quality, want in (('original','1080',('303+251','webm')), ('original','1440',('400+251','webm')), ('original','best',('401+251','webm')), ('mkv','1080',('303+251','mkv')), ('mkv','best',('401+251','mkv')),
+        ('mp4','1080',('299+140','mp4')), ('mp4','best',('315+140','mp4')), ('mp3','192',('251','webm')), ('wav','',('251','webm')), ('m4a','',('140','m4a')), ('audio','',('251','webm'))):
+    got = pick_type(kind, quality); check(f'YouTube-like, {kind} {quality}: {want[0]} in {want[1]}', got == want, got)
+only_mp4 = [f for f in formats if f['ext'] in ('mp4', 'm4a') and f['format_id'] not in ('400', '401')]
+for kind, want in (('original', ('299+140', 'mp4')), ('mkv', ('299+140', 'mkv')), ('audio', ('140', 'm4a')), ('m4a', ('140', 'm4a')), ('mp3', ('140', 'm4a'))):
+    got = pick_type(kind, '1080', only_mp4); check(f'a site with MP4 only, {kind}: {want[0]} in {want[1]}', got == want, got)
+no_m4a = [f for f in formats if f['format_id'] != '140']
+got = pick_type('m4a', '', no_m4a); check('no M4A on the site: made from the best sound', got == ('251', 'webm'), got)
 print(sum(ok), 'of', len(ok), 'passed')

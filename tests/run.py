@@ -5,7 +5,7 @@ into a temporary folder. Ends with "ALL GOOD" and exit code 0 only if everything
 """
 import os, re, subprocess, sys, time, venv
 from common import APP, HERE, TMP, make_site
-ALL = ('shapes', 'names', 'same_title', 'start', 'themes', 'messages', 'cover', 'quality', 'cancel', 'window_ui', 'mac_window')
+ALL = ('shapes', 'names', 'same_title', 'start', 'themes', 'messages', 'cover', 'quality', 'filetypes', 'sounds', 'choices', 'cancel', 'kinds', 'trim', 'rows', 'lookups', 'remember', 'past', 'window_ui', 'real_window', 'review_window', 'mac_window')
 home = TMP / 'venv'; python = home / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
 print('Getting ready...', flush=True)
 if not python.exists(): venv.create(home, with_pip=True)
@@ -15,7 +15,7 @@ failed = []
 for name in sys.argv[1:] or ALL:
     began = time.time()
     try:
-        r = subprocess.run([python, HERE / f'{name}.py'], cwd=TMP, capture_output=True, text=True, timeout=900, stdin=subprocess.DEVNULL)
+        r = subprocess.run([python, HERE / f'{name}.py'], cwd=TMP, capture_output=True, text=True, timeout=1800, stdin=subprocess.DEVNULL, env={**os.environ, 'PYTHONUNBUFFERED': '1'})
         out, code = r.stdout + r.stderr, r.returncode
     except subprocess.TimeoutExpired as e: out, code = f'{e.stdout or ""}\ntook too long', 1
     score = re.findall(r'^(\d+) of (\d+) passed$', out, re.M)

@@ -54,8 +54,10 @@ remove_app_files() {
             folder="$(dirname "$folder")"
         done
     done <<< "$names"
-    rm -f "${APP:?}/settings.json" "${APP:?}/settings.json.updating" \
-          "${APP:?}/manifest.json" "${APP:?}/manifest.json.updating" "${APP:?}/.DS_Store"
+    for name in settings queue history manifest; do
+        rm -f "${APP:?}/$name.json" "${APP:?}/$name.json.updating"
+    done
+    rm -f "${APP:?}/.DS_Store"
 }
 
 main() {
@@ -66,7 +68,7 @@ main() {
     cd / || exit 1
     echo "This removes $NAME from this Mac:"
     echo "  - the app in your Applications folder"
-    echo "  - its settings, its files and its private Python packages"
+    echo "  - its settings, its history, its files and its private Python packages"
     echo "Your downloaded videos and music are NOT touched."
     echo "Python, FFmpeg, Deno and Homebrew stay installed."
     echo

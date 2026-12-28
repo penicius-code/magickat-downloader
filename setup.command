@@ -111,14 +111,18 @@ function run(argv) {
     const files = JSON.parse(ObjC.unwrap(text)).files
     const plain = /^[A-Za-z0-9_]([A-Za-z0-9 ._()-]*[A-Za-z0-9_()-])?$/
     return Object.keys(files)
-        .filter(name => name.split("/").every(part => plain.test(part)) && !/^(settings|manifest)\.json$/i.test(name))
+        .filter(name => name.split("/").every(part => plain.test(part)) && !/^(settings|manifest|queue|history)\.json$/i.test(name))
         .map(name => files[name].sha256 + "  " + name).join("\n")
 }
 JS
 }
 
-version_in() {
+version_in() {  # only for comparing: 1.0 is 3.0 there, because the versions before it went up to 2.11
     /usr/bin/plutil -extract version raw -o - "$1" 2>/dev/null
+}
+
+shown_in() {  # what people call it
+    /usr/bin/plutil -extract shown raw -o - "$1" 2>/dev/null || version_in "$1"
 }
 
 newer() {  # is $1 a newer version than $2?
@@ -150,9 +154,9 @@ Move it out of $APP, then run setup.command again." ;;
         old_list="$(listed "$APP/manifest.json" 2>/dev/null)"
         old_names="$(printf '%s\n' "$old_list" | cut -c67-)"
         have="$(version_in "$APP/manifest.json")"
-        if [ -n "$old_list" ] && newer "$have" "$VERSION" && intact "$old_list"; then
-            echo "You already have version $have, which is newer than this one, so that one stays."
-            VERSION="$have"
+        if [ -n "$old_list" ] && newer "$have" "$(version_in "$FROM/manifest.json")" && intact "$old_list"; then
+            VERSION="$(shown_in "$APP/manifest.json")"
+            echo "You already have version $VERSION, which is newer than this one, so that one stays."
             return
         fi
     fi
@@ -353,7 +357,7 @@ main() {
     [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 12 ] || stop "The app needs macOS 12 or newer."
     FROM="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" || failed
     [ -f "$FROM/manifest.json" ] || stop "Some of the app's files are missing here. Unzip the whole folder, then run setup.command from there."
-    VERSION="$(version_in "$FROM/manifest.json")"
+    VERSION="$(shown_in "$FROM/manifest.json")"
     [ -n "$VERSION" ] || failed "manifest.json can't be read. Download the app again."
     cd / || failed
 
